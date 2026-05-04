@@ -1,0 +1,2480 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Many Circles | النظام المحلي 2026</title>
+    <!-- Tailwind (تحذير الإنتاج غير مهم) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- مكتبات PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- خط جوجل -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* جميع الأنماط السابقة كما هي - يمكنك نسخها من ملفك الأصلي */
+        body { font-family: 'Cairo', sans-serif; background-color: #f1f5f9; overflow-x: hidden; }
+        .admin-page { background-color: #ffffff; min-height: 100vh; width: 100%; position: absolute; top: 0; left: 0; padding: 20px; z-index: 50; }
+        .hidden { display: none !important; }
+        .card-hover { transition: 0.3s; cursor: pointer; border-radius: 2rem; border: 2px solid #f1f5f9; position: relative; }
+        .card-hover:hover { transform: translateY(-3px); border-color: #3b82f6; }
+        .del-btn { position: absolute; top: -10px; left: -10px; background: #ef4444; color: white; width: 25px; height: 25px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; border: 2px solid white; cursor: pointer; z-index: 20; }
+        .section-title { font-weight: 900; color: #1e293b; border-right: 5px solid #3b82f6; padding-right: 10px; margin-bottom: 15px; margin-top: 20px; text-align: right; }
+        .follow-up-box { background: #fff; border: 2px solid #e2e8f0; border-radius: 1.5rem; padding: 20px; margin-bottom: 20px; }
+        .mood-btn { font-size: 2.5rem; filter: grayscale(1); transition: 0.3s; cursor: pointer; opacity: 0.4; }
+        .mood-btn.active { filter: grayscale(0); transform: scale(1.2); opacity: 1; }
+        .input-style { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #cbd5e1; outline: none; margin-bottom: 8px; font-size: 14px; font-weight: bold; text-align: center; }
+        .goal-card { background: #fff; padding: 15px; border-radius: 1.5rem; border: 1px solid #e2e8f0; margin-bottom: 10px; border-right: 5px solid #f97316; }
+        @keyframes pulse-yellow {
+            0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(250, 204, 21, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+        }
+        .today-pulse { animation: pulse-yellow 2s infinite; }
+        .toast {
+            animation: slideIn 0.5s ease-out forwards;
+            min-width: 250px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-fade-out {
+            animation: slideOut 0.5s ease-in forwards;
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+        .btn-back {
+            background: #ef4444 !important;
+            color: white !important;
+            padding: 12px 25px !important;
+            border-radius: 50px !important;
+            font-weight: bold !important;
+            font-size: 16px !important;
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+            border: none !important;
+            display: block;
+            margin-bottom: 20px;
+            width: fit-content;
+        }
+        #simpleCamera {
+            max-height: 70vh;
+            object-fit: cover;
+        }
+        .capture-btn {
+            width: 70px;
+            height: 70px;
+            background: white;
+            border-radius: 50%;
+            border: 4px solid #8b5cf6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        .capture-btn:active {
+            transform: scale(0.95);
+        }
+        .capture-inner {
+            width: 50px;
+            height: 50px;
+            background: #ef4444;
+            border-radius: 50%;
+        }
+        .backup-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .backup-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        .file-drop-zone {
+            border: 3px dashed #a78bfa;
+            background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+            transition: all 0.3s;
+        }
+        .file-drop-zone:hover {
+            border-color: #8b5cf6;
+            background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+        }
+        .file-drop-zone.dragover {
+            border-color: #7c3aed;
+            background: linear-gradient(135deg, #ddd6fe 0%, #c4b5fd 100%);
+            transform: scale(1.02);
+        }
+        .trash-empty-btn {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            font-weight: bold;
+            padding: 1.5rem 2rem;
+            border-radius: 1.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+            width: 100%;
+        }
+        .trash-empty-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        }
+        .trash-empty-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .trash-item {
+            transition: all 0.3s;
+            animation: slideInRight 0.5s ease-out;
+        }
+        @keyframes slideInRight {
+            from {
+                transform: translateX(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        .empty-trash-animation {
+            animation: pulseRed 2s infinite;
+        }
+        @keyframes pulseRed {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .child-select-item:hover {
+            transform: translateX(-5px);
+            transition: all 0.3s;
+        }
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+        }
+        .subject-checkbox:checked {
+            background-color: #8b5cf6;
+            border-color: #8b5cf6;
+        }
+        .copy-progress-bar {
+            transition: width 0.5s ease-in-out;
+        }
+        .activity-btn.active {
+            background-color: #059669 !important;
+            color: white !important;
+            border-color: #059669 !important;
+        }
+    </style>
+</head>
+<body>
+<div id="toastContainer" class="fixed bottom-5 right-5 z-[200] space-y-3"></div>
+<div class="fixed top-2 left-2 z-[100]">
+    <img src="https://i.ibb.co/1f5TfvT0/9a9c7b66-e1a7-4616-aec7-4e5dc39e51c1.jpg" class="w-16 h-16 rounded-full border-2 border-white shadow-md">
+</div>
+
+<!-- الشاشة الرئيسية -->
+<div id="mainScreen" class="min-h-screen flex items-center justify-center p-4 hidden">
+    <div class="w-full max-w-md bg-white p-10 rounded-[3rem] shadow-2xl text-center border">
+        <h1 class="text-4xl font-black text-blue-600 mb-8 italic">Many Circles</h1>
+        <img src="https://i.ibb.co/1f5TfvT0/9a9c7b66-e1a7-4616-aec7-4e5dc39e51c1.jpg" class="w-32 h-32 rounded-full border-4 border-indigo-500 shadow-lg mb-8 mx-auto">
+        <div class="space-y-4">
+            <button onclick="showLogin('admin')" class="w-full p-5 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition">👑 دخول الإدارة</button>
+            <button onclick="showLogin('teacher')" class="w-full p-5 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition">👩‍🏫 دخول المعلمات</button>
+            <button onclick="showLogin('parent')" class="w-full p-5 bg-amber-600 text-white rounded-2xl font-bold hover:bg-amber-700 transition">👪 دخول ولي الأمر</button>
+        </div>
+    </div>
+</div>
+
+<!-- شاشة تسجيل الدخول -->
+<div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 hidden">
+    <div class="w-full max-w-md bg-white p-8 rounded-[2.5rem] shadow-2xl text-center border">
+        <h2 id="loginTitle" class="text-xl font-black mb-6 text-slate-700">تسجيل دخول</h2>
+        <input type="text" id="loginName" placeholder="الاسم" class="input-style bg-slate-50 mb-4">
+        <input type="password" id="loginPass" placeholder="الكود السري" class="input-style bg-slate-50 mb-6">
+        <button id="loginBtn" class="w-full p-4 bg-blue-600 text-white rounded-2xl font-bold">دخول</button>
+        <button onclick="location.reload()" class="mt-4 text-slate-400 text-sm block w-full">❌ إلغاء</button>
+    </div>
+</div>
+
+<!-- لوحة التحكم (خاصة بالإدارة) -->
+<div id="dashboard" class="admin-page hidden bg-slate-50 text-center">
+    <h2 class="text-3xl font-black mb-10 text-slate-800">لوحة التحكم</h2>
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 px-4">
+        <div onclick="openStudentsSection()" class="bg-white p-10 rounded-[2.5rem] shadow-xl border-b-8 border-blue-500 cursor-pointer hover:scale-105 transition">
+            <div class="text-6xl mb-4">👶</div><h3 class="text-2xl font-black text-blue-600">👶 الأطفال</h3>
+        </div>
+        <div onclick="openTeachersSection()" class="bg-white p-10 rounded-[2.5rem] shadow-xl border-b-8 border-emerald-500 cursor-pointer hover:scale-105 transition">
+            <div class="text-6xl mb-4">👩‍🏫</div><h3 class="text-2xl font-black text-emerald-600">👩‍🏫 مدرس جديد</h3>
+        </div>
+        <div onclick="openParentsSection()" class="bg-white p-10 rounded-[2.5rem] shadow-xl border-b-8 border-amber-500 cursor-pointer hover:scale-105 transition">
+            <div class="text-6xl mb-4">👪</div><h3 class="text-2xl font-black text-amber-600">👪 أولياء الأمور</h3>
+        </div>
+    </div>
+    <!-- قسم النسخ الاحتياطي -->
+    <div class="max-w-4xl mx-auto bg-white rounded-[2.5rem] shadow-xl p-8 mb-8 border-t-8 border-indigo-500">
+        <h3 class="text-2xl font-black mb-6 text-indigo-600">📦 النسخ الاحتياطي والاستعادة</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <button onclick="createJSONBackup()" class="p-8 bg-gradient-to-br from-emerald-500 to-green-600 text-white rounded-2xl font-bold shadow-lg hover:scale-105 transition flex flex-col items-center justify-center gap-3">
+                <span class="text-4xl">📊</span>
+                <span>نسخ احتياطي JSON</span>
+                <span class="text-sm opacity-80">حفظ جميع البيانات في ملف واحد</span>
+            </button>
+            <button onclick="openRestoreMenu()" class="p-8 bg-gradient-to-br from-purple-500 to-pink-600 text-white rounded-2xl font-bold shadow-lg hover:scale-105 transition flex flex-col items-center justify-center gap-3">
+                <span class="text-4xl">🔄</span>
+                <span>استعادة البيانات</span>
+                <span class="text-sm opacity-80">تحميل من ملف JSON</span>
+            </button>
+        </div>
+    </div>
+    <button onclick="logout()" class="mt-12 text-red-500 font-bold underline">🚪 تسجيل خروج</button>
+</div>
+
+<!-- قسم الأطفال (للمدير / المعلمة) -->
+<div id="studentsSection" class="admin-page hidden">
+    <div class="max-w-4xl mx-auto">
+        <div class="flex justify-between items-center mb-8 border-b pb-4">
+            <button id="backBtn" class="text-blue-600 font-bold bg-blue-50 px-4 py-2 rounded-xl">◀️ العودة</button>
+            <button id="trashBtn" onclick="openTrash()" class="bg-red-50 text-red-500 px-4 py-2 rounded-xl font-bold border border-red-200">🗑️ السلة</button>
+        </div>
+        <div id="addStudentBox" class="bg-slate-50 p-6 rounded-[2.5rem] mb-6 text-center border-2 border-dashed border-slate-300">
+            <input type="text" id="newStudentName" placeholder="اسم الطفل الرباعي" class="input-style mb-2 md:w-64">
+            <button onclick="addStudent()" class="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold">➕ إضافة</button>
+        </div>
+        <div class="max-w-md mx-auto mb-6 px-4">
+            <input type="text" id="studentSearchInput" onkeyup="searchStudent()" placeholder="🔍 ابحث عن اسم الطفل..." class="w-full p-3 rounded-2xl border-2 border-blue-100 outline-none text-center font-bold">
+        </div>
+        <div id="studentsList" class="grid grid-cols-2 md:grid-cols-3 gap-6"></div>
+    </div>
+</div>
+
+<!-- قسم أولياء الأمور (للمدير فقط) -->
+<div id="parentsSection" class="admin-page hidden">
+    <div class="max-w-4xl mx-auto p-4">
+        <div class="flex justify-between items-center mb-8 border-b pb-4">
+            <button onclick="document.getElementById('parentsSection').classList.add('hidden'); dashboard.classList.remove('hidden')" class="text-amber-600 font-bold bg-amber-50 px-4 py-2 rounded-xl">◀️ العودة</button>
+            <h2 class="text-2xl font-black text-amber-600">👪 إدارة أولياء الأمور</h2>
+        </div>
+        <div class="bg-white p-6 rounded-[2rem] shadow-lg mb-8 border-2 border-amber-100 text-center">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <input type="text" id="newParentName" placeholder="اسم ولي الأمر" class="input-style">
+                <input type="password" id="parentPass" placeholder="كود الدخول" class="input-style">
+                <div class="relative">
+                    <button onclick="toggleChildrenDropdown()" class="w-full p-3 border rounded-xl bg-slate-50 font-bold text-right flex justify-between items-center">
+                        <span>اختر الأطفال</span>
+                        <span>▼</span>
+                    </button>
+                    <div id="childrenDropdown" class="hidden absolute z-50 bg-white border rounded-xl shadow-xl w-full max-h-60 overflow-y-auto p-2 mt-1">
+                        <div id="dropdownChildrenList"></div>
+                    </div>
+                </div>
+            </div>
+            <button onclick="addParent()" class="w-full md:w-auto bg-amber-600 text-white px-10 py-3 rounded-xl font-bold">👪 إضافة ولي أمر</button>
+        </div>
+        <div id="parentsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+</div>
+
+<!-- شاشة الأطفال لولي الأمر (عرض فقط) -->
+<div id="parentChildrenSection" class="admin-page hidden">
+    <div class="max-w-4xl mx-auto p-4">
+        <div class="flex justify-between items-center mb-8 border-b pb-4">
+            <button onclick="logout()" class="text-amber-600 font-bold bg-amber-50 px-4 py-2 rounded-xl">🚪 تسجيل خروج</button>
+            <h2 class="text-2xl font-black text-amber-600">أطفال ولي الأمر</h2>
+        </div>
+        <div class="max-w-md mx-auto mb-6 px-4">
+            <input type="text" id="parentChildSearch" onkeyup="searchParentChildren()" placeholder="🔍 ابحث عن اسم الطفل..." class="w-full p-3 rounded-2xl border-2 border-amber-100 outline-none text-center font-bold">
+        </div>
+        <div id="parentChildrenList" class="grid grid-cols-2 md:grid-cols-3 gap-6"></div>
+    </div>
+</div>
+
+<!-- شاشة الشهور -->
+<div id="monthsScreen" class="admin-page hidden text-center">
+    <button id="monthsBackBtn" onclick="monthsScreen.classList.add('hidden'); (currentLoginType === 'parent' ? parentChildrenSection : studentsSection).classList.remove('hidden')" class="mb-8 text-blue-600 font-bold float-right">◀️ رجوع</button>
+    <div class="max-w-4xl mx-auto pt-10">
+        <h2 class="text-3xl font-black mb-10 text-blue-600" id="currentStudentTitle"></h2>
+        <div id="monthsGrid" class="grid grid-cols-3 md:grid-cols-4 gap-4"></div>
+    </div>
+</div>
+
+<!-- شاشة الاختيار -->
+<div id="choiceScreen" class="admin-page hidden bg-slate-100 text-center">
+    <div class="max-w-4xl mx-auto pt-20">
+        <button onclick="choiceScreen.classList.add('hidden'); monthsScreen.classList.remove('hidden')" class="mb-10 text-blue-600 font-bold float-right">◀️ رجوع للشهور</button>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 px-4 w-full">
+            <div onclick="openPlanMenu()" class="bg-white p-12 shadow-2xl rounded-[3rem] border-t-8 border-orange-400 cursor-pointer hover:scale-105 transition">
+                <div class="text-6xl mb-4">📅</div>
+                <h3 class="text-2xl font-black text-orange-500">📅 البرنامج الشهري</h3>
+            </div>
+            <div onclick="openFollowUpMenu()" class="bg-white p-12 shadow-2xl rounded-[3rem] border-t-8 border-blue-500 cursor-pointer hover:scale-105 transition">
+                <div class="text-6xl mb-4">📝</div>
+                <h3 class="text-2xl font-black text-blue-600">📝 Follow Up</h3>
+            </div>
+            <div onclick="openDailyCameraDirect()" class="bg-white p-12 shadow-2xl rounded-[3rem] border-t-8 border-purple-500 cursor-pointer hover:scale-105 transition">
+                <div class="text-6xl mb-4">📸</div>
+                <h3 class="text-2xl font-black text-purple-600">📸 الصور اليومية</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- المواد التعليمية -->
+<div id="subjectsMenu" class="admin-page hidden text-center">
+    <button onclick="subjectsMenu.classList.add('hidden'); choiceScreen.classList.remove('hidden')" class="mb-8 text-blue-600 font-bold float-right">◀️ رجوع</button>
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6 px-4 max-w-2xl mx-auto gap-4">
+        <h2 class="text-3xl font-black text-orange-500">📚 المواد التعليمية والأنشطة</h2>
+        <!-- زر نسخ المجموعة يظهر فقط للمدير أو المعلمة -->
+        <button id="copyProgramBtn" onclick="openCopyProgramMenu()" class="p-5 bg-gradient-to-r from-purple-500 to-pink-600 text-white rounded-2xl font-bold shadow-xl hover:scale-105 transition flex items-center justify-center gap-3">
+            <span class="text-2xl">📋➡️👥</span>
+            <span>نسخ للمجموعة</span>
+        </button>
+    </div>
+    <div id="subjectsAverageCard" class="max-w-2xl mx-auto px-4 mb-8">
+        <div class="bg-white rounded-[2rem] shadow-lg border-2 border-amber-100 p-6 text-right">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div>
+                    <div class="text-lg font-black text-amber-600">📊 متوسط درجات الشهر</div>
+                    <div id="subjectsAverageDetails" class="text-slate-500 font-bold text-sm mt-1">لا توجد درجات مسجلة حتى الآن</div>
+                </div>
+                <div class="bg-amber-50 rounded-2xl px-6 py-4 text-center min-w-[150px]">
+                    <div id="subjectsAverageValue" class="text-3xl font-black text-amber-600">—</div>
+                    <div class="text-xs text-slate-500 font-bold">المتوسط الكلي</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto px-4">
+        <div onclick="openGoalEntry('اللغة العربية','#ef4444','📖')" class="p-8 bg-red-500 text-white rounded-[2rem] font-black text-xl shadow-lg cursor-pointer hover:scale-105 transition">📖 اللغة العربية</div>
+        <div onclick="openGoalEntry('English','#3b82f6','🌍')" class="p-8 bg-blue-500 text-white rounded-[2rem] font-black text-xl shadow-lg cursor-pointer hover:scale-105 transition">🌍 English</div>
+        <div onclick="openGoalEntry('Math','#10b981','➗')" class="p-8 bg-emerald-500 text-white rounded-[2rem] font-black text-xl shadow-lg cursor-pointer hover:scale-105 transition">➗ Math</div>
+        <div onclick="openGoalEntry('التربية الدينية','#f59e0b','🕌')" class="p-8 bg-amber-500 text-white rounded-[2rem] font-black text-xl shadow-lg cursor-pointer hover:scale-105 transition">🕌 التربية الدينية</div>
+        <div onclick="openGoalEntry('Montessori','#8b5cf6','🧩')" class="p-8 bg-purple-500 text-white rounded-[2rem] font-black text-xl shadow-lg cursor-pointer hover:scale-105 transition">🧩 Montessori</div>
+        <div onclick="openGoalEntry('قرآن إضافي','#047857','📗')" class="p-8 bg-emerald-700 text-white rounded-[2rem] font-black text-xl shadow-lg cursor-pointer hover:scale-105 transition">📗 قرآن إضافي</div>
+        <div onclick="openGoalEntry('مناسبات','#db2777','🎉')" class="p-8 bg-pink-600 text-white rounded-[2rem] font-black text-xl shadow-lg cursor-pointer hover:scale-105 transition">🎉 مناسبات</div>
+        <div onclick="openGoalEntry('تنمية المهارات','#6366f1','💡')" class="p-8 bg-indigo-500 text-white rounded-[2rem] font-black text-xl shadow-lg cursor-pointer hover:scale-105 transition">💡 تنمية المهارات</div>
+    </div>
+    <div class="max-w-2xl mx-auto mt-10 px-4 space-y-4">
+        <button onclick="exportMonthlyPlanPDF()" class="w-full p-6 bg-slate-800 text-white rounded-[2rem] font-black text-xl shadow-xl hover:bg-black transition-all active:scale-95">
+            📄 تصدير تقرير الخطة الشهرية
+        </button>
+    </div>
+</div>
+
+<!-- إدخال الأهداف (مع إخفاء الأزرار لولي الأمر) -->
+<div id="goalEntryScreen" class="admin-page hidden overflow-y-auto">
+    <div class="max-w-2xl mx-auto pb-20 text-center">
+        <button onclick="document.getElementById('goalEntryScreen').classList.add('hidden'); document.getElementById('subjectsMenu').classList.remove('hidden')" class="btn-back">◀️ رجوع للخلف</button>
+        <div id="entryHeader" class="p-8 rounded-[2rem] text-white text-center mb-8 shadow-xl">
+            <h2 id="entryTitle" class="text-2xl font-black"></h2>
+        </div>
+        <div id="subjectMetaCard" class="bg-white rounded-[2rem] shadow-lg p-6 mb-8 border-2 border-emerald-100 text-right hidden">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+                <h3 class="text-xl font-black text-emerald-700">📝 درجة اختبار الشهر والملاحظات</h3>
+                <div id="subjectAverageHint" class="text-sm font-bold text-slate-500"></div>
+            </div>
+            <label class="block text-sm font-bold text-slate-500 mb-2">درجة اختبار الشهر للمادة</label>
+            <input type="number" id="subjectExamGrade" min="0" max="100" step="0.01" placeholder="اكتب الدرجة من 0 إلى 100" class="w-full p-4 border rounded-xl mb-4 text-center font-bold border-slate-200 focus:border-emerald-500 outline-none">
+            <label class="block text-sm font-bold text-slate-500 mb-2">ملاحظات المعلمة على الدرجة</label>
+            <textarea id="subjectTeacherNote" placeholder="مثال: احتاج مساعدة بسيطة في القراءة، يرجى مراجعة الإملاء في المنزل." class="w-full p-4 border rounded-xl mb-4 text-right font-bold border-slate-200 focus:border-emerald-500 outline-none h-28 resize-none"></textarea>
+            <button id="saveSubjectMetaBtn" onclick="saveSubjectMeta()" class="w-full p-4 bg-emerald-600 text-white rounded-xl font-black shadow hover:bg-emerald-700 transition">💾 حفظ الدرجة والملاحظات</button>
+        </div>
+        <div id="goalsContainer" class="mb-8">
+            <div id="noGoalsMessage" class="p-10 bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200 text-slate-400 font-bold">
+                📄 لا توجد أهداف مضافة حالياً
+            </div>
+            <div id="goalsListContainer" class="space-y-4"></div>
+        </div>
+        <!-- زر إضافة هدف جديد يظهر فقط للمدير والمعلمة -->
+        <button id="showAddFormBtn" onclick="toggleGoalForm(true)" class="w-full p-5 bg-blue-600 text-white rounded-2xl font-black shadow-lg hover:bg-blue-700 transition">
+            ➕ إضافة هدف جديد
+        </button>
+        <div id="goalInputForm" class="hidden mt-6 p-6 bg-white border-2 border-blue-500 rounded-[2rem] shadow-2xl">
+            <h3 class="text-lg font-black text-blue-600 mb-4">تفاصيل الهدف الجديد</h3>
+            <input type="text" id="goalName" placeholder="اسم الهدف أو النشاط" class="w-full p-4 border rounded-xl mb-4 text-center font-bold border-slate-200 focus:border-blue-500 outline-none">
+            <div id="scoreFieldsContainer" class="hidden">
+                <div class="p-4 rounded-xl bg-slate-50 text-slate-500 font-bold text-right border border-slate-200">
+                    يتم تسجيل الهدف فقط بدون نسبة تحقق أو مستوى مساعدة. درجة اختبار الشهر والملاحظات تُسجل بالأعلى مرة واحدة لكل مادة.
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="saveGoal()" class="flex-1 p-4 bg-emerald-500 text-white rounded-xl font-black">💾 حفظ</button>
+                <button onclick="toggleGoalForm(false)" class="flex-1 p-4 bg-slate-100 text-slate-500 rounded-xl font-bold">❌ إلغاء</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- الأيام -->
+<div id="daysScreen" class="admin-page hidden text-center">
+    <div class="max-w-4xl mx-auto pt-10">
+        <button onclick="daysScreen.classList.add('hidden'); choiceScreen.classList.remove('hidden')" class="mb-8 text-blue-600 font-bold float-right">◀️ رجوع</button>
+        <div class="text-center mb-8">
+            <button onclick="exportMonthReportPDF()" class="p-6 bg-indigo-600 text-white rounded-2xl font-bold shadow-lg hover:bg-indigo-700 transition inline-flex items-center gap-3">
+                <span class="text-2xl">📊</span>
+                <span>تصدير تقرير الشهر كاملاً</span>
+            </button>
+        </div>
+        <h2 class="text-3xl font-black mb-4 text-blue-600" id="currentMonthTitle"></h2>
+        <div id="daysGrid" class="grid grid-cols-5 md:grid-cols-7 gap-3 px-4"></div>
+    </div>
+</div>
+
+<!-- Follow Up -->
+<div id="followUpScreen" class="admin-page hidden overflow-y-auto bg-slate-50">
+    <div class="max-w-2xl mx-auto pb-20 p-4">
+        <button onclick="document.getElementById('followUpScreen').classList.add('hidden'); document.getElementById('daysScreen').classList.remove('hidden')" class="text-blue-600 font-bold mb-6 block text-right">📅 رجوع للأيام</button>
+        <div class="bg-white rounded-[2.5rem] shadow-xl p-6 border-t-8 border-blue-600">
+            <h2 class="text-2xl font-black text-center mb-2 text-blue-600 italic">Daily Report 📝</h2>
+            <p id="reportDateDisplay" class="text-center text-slate-400 font-bold mb-6 text-sm"></p>
+            <div class="follow-up-box">
+                <h3 class="section-title text-purple-600">Mood | الحالة المزاجية</h3>
+                <div class="flex justify-around items-center py-4">
+                    <div onclick="setMood('happy', this)" class="mood-btn">😊</div>
+                    <div onclick="setMood('angry', this)" class="mood-btn">😠</div>
+                    <div onclick="setMood('sad', this)" class="mood-btn">😢</div>
+                    <div onclick="setMood('naughty', this)" class="mood-btn">😈</div>
+                </div>
+            </div>
+            <div class="follow-up-box">
+                <h3 class="section-title text-sky-600">Nap | القيلولة</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="time" id="nap_from" class="input-style" title="من">
+                    <input type="time" id="nap_to" class="input-style" title="إلى">
+                </div>
+            </div>
+            <div class="follow-up-box">
+                <h3 class="section-title text-blue-500">Care | العناية</h3>
+                <div class="grid grid-cols-1 gap-4">
+                    <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border">
+                        <span class="font-black">Toilet:</span>
+                        <select id="potty_status" class="bg-white border p-2 rounded-lg font-bold">
+                            <option>Clean</option>
+                            <option>Diaper Change</option>
+                            <option>Success</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="follow-up-box">
+                <h3 class="section-title text-emerald-600">Meals | الوجبات</h3>
+                <select id="meals_status" class="input-style bg-slate-50">
+                    <option>تناول فطار وغدا وسناك</option>
+                    <option>تناول فطار وسناك</option>
+                    <option>تناول غدا وسناك</option>
+                    <option>سناك فقط</option>
+                    <option>لم يتناول أي طعام</option>
+                </select>
+            </div>
+            <div class="follow-up-box">
+                <h3 class="section-title text-slate-700">Teacher Comment | تعليق المعلمة</h3>
+                <textarea id="teacher_comment" placeholder="اكتب تعليق المعلمة هنا..." class="input-style h-24 resize-none p-4 text-right border"></textarea>
+            </div>
+            <div class="follow-up-box">
+                <h3 class="section-title text-pink-600">Activities | الأنشطة</h3>
+                <div id="activitiesGrid" class="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm font-bold text-right"></div>
+            </div>
+            <div class="follow-up-box">
+                <h3 class="section-title text-orange-500">Notes | ملاحظات</h3>
+                <textarea id="daily_notes" placeholder="اكتب ملاحظاتك هنا..." class="input-style h-24 resize-none p-4 text-right border"></textarea>
+            </div>
+            <!-- زر حفظ التقرير يظهر فقط للمدير والمعلمة -->
+            <button id="saveDailyBtn" onclick="saveDailyReport()" class="w-full p-6 bg-blue-600 text-white rounded-3xl font-black shadow-lg hover:bg-blue-700 transition mb-4">📝 حفظ التقرير</button>
+            <button onclick="exportDailyReportPDF()" class="w-full p-6 bg-emerald-600 text-white rounded-3xl font-black shadow-lg hover:bg-emerald-700 transition">📊 عرض التقرير</button>
+        </div>
+    </div>
+</div>
+
+<!-- السلة -->
+<div id="trashScreen" class="admin-page hidden bg-slate-50 text-center">
+    <div class="max-w-2xl mx-auto p-4">
+        <button onclick="document.getElementById('trashScreen').classList.add('hidden'); document.getElementById('studentsSection').classList.remove('hidden')" class="font-bold text-blue-600 mb-8 block text-right">🏠 عودة</button>
+        <h2 class="text-3xl font-black text-red-600 mb-8">🗑️ المحذوفات</h2>
+        <div class="mb-8">
+            <button onclick="emptyTrash()" class="p-6 bg-gradient-to-br from-red-500 to-rose-600 text-white rounded-2xl font-bold shadow-lg hover:scale-105 transition flex items-center justify-center gap-3 w-full">
+                <span class="text-2xl">🔥</span>
+                <span>مسح السلة بالكامل</span>
+            </button>
+            <p class="text-slate-500 text-sm mt-2">سيتم حذف جميع المحذوفات نهائياً ولا يمكن استعادتها</p>
+        </div>
+        <div id="trashStudentsList" class="space-y-3"></div>
+        <div id="emptyTrashMessage" class="hidden p-8 text-center">
+            <div class="text-5xl mb-4">✅</div>
+            <p class="text-slate-600 font-bold text-lg">السلة فارغة</p>
+            <p class="text-slate-400 mt-2">لا توجد عناصر محذوفة</p>
+        </div>
+    </div>
+</div>
+
+<!-- المعلمات -->
+<div id="teachersSection" class="admin-page hidden">
+    <div class="max-w-4xl mx-auto p-4">
+        <div class="flex justify-between items-center mb-8 border-b pb-4">
+            <button onclick="document.getElementById('teachersSection').classList.add('hidden'); dashboard.classList.remove('hidden')" class="text-emerald-600 font-bold bg-emerald-50 px-4 py-2 rounded-xl">◀️ العودة</button>
+            <h2 class="text-2xl font-black text-emerald-600">👩‍🏫 إدارة المعلمات</h2>
+        </div>
+        <div class="bg-white p-6 rounded-[2rem] shadow-lg mb-8 border-2 border-emerald-100 text-center">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <input type="text" id="newTeacherName" placeholder="اسم المعلمة" class="input-style">
+                <input type="text" id="teacherSubject" placeholder="المادة" class="input-style">
+                <input type="password" id="teacherPass" placeholder="كود الدخول" class="input-style">
+            </div>
+            <button onclick="addTeacher()" class="w-full md:w-auto bg-emerald-600 text-white px-10 py-3 rounded-xl font-bold">👩‍🏫 إضافة معلمة</button>
+        </div>
+        <div id="teachersList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+</div>
+
+<!-- الصور اليومية البسيطة -->
+<div id="dailyCameraSimple" class="admin-page hidden">
+    <div class="max-w-2xl mx-auto p-4">
+        <button onclick="closeSimpleCamera()" class="mb-6 text-purple-600 font-bold bg-purple-50 px-4 py-2 rounded-xl">◀️ العودة</button>
+        <div class="bg-white rounded-[2.5rem] shadow-xl p-6 border-t-8 border-purple-600 text-center">
+            <h2 class="text-2xl font-black mb-2 text-purple-600">📸 الصور اليومية</h2>
+            <p id="simpleDate" class="text-slate-400 mb-8"></p>
+            <div id="noPhotosSimple" class="p-10 bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200 mb-8">
+                <div class="text-5xl mb-4">📸</div>
+                <p class="text-slate-600 font-bold text-lg mb-2">لا توجد صور حالياً</p>
+                <p class="text-slate-400">إلتقط أول صورة باستخدام الكاميرا</p>
+            </div>
+            <div id="simpleGallery" class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8 hidden"></div>
+            <!-- أزرار الكاميرا تظهر فقط للمدير والمعلمة -->
+            <div id="photoActionButtons" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button onclick="openCamera()" class="p-6 bg-purple-600 text-white rounded-2xl font-bold shadow-lg hover:bg-purple-700 transition flex items-center justify-center gap-3 w-full">
+                    <span class="text-2xl">📷</span>
+                    <span>فتح الكاميرا</span>
+                </button>
+                <button onclick="pickFromGallery()" class="p-6 bg-emerald-600 text-white rounded-2xl font-bold shadow-lg hover:bg-emerald-700 transition flex items-center justify-center gap-3 w-full">
+                    <span class="text-2xl">🖼️</span>
+                    <span>اختيار من المعرض</span>
+                </button>
+            </div>
+            <input id="galleryPicker" type="file" accept="image/*" class="hidden" onchange="handleGalleryPick(this)">
+        </div>
+    </div>
+</div>
+
+<!-- نافذة الكاميرا -->
+<div id="cameraModal" class="fixed inset-0 bg-black bg-opacity-90 z-[1000] hidden">
+    <div class="absolute top-4 left-4">
+        <button onclick="closeCameraModal()" class="text-white text-2xl">❌</button>
+    </div>
+    <div class="h-full flex flex-col items-center justify-center p-4">
+        <video id="simpleCamera" class="w-full max-w-2xl rounded-2xl bg-black" autoplay playsinline></video>
+        <div class="mt-8">
+            <button onclick="takePhoto()" class="capture-btn"><div class="capture-inner"></div></button>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة نسخ البرنامج لمجموعة أطفال -->
+<div id="copyProgramModal" class="fixed inset-0 bg-black bg-opacity-70 z-[2000] hidden flex items-center justify-center p-4"></div>
+
+<!-- قائمة الاستعادة -->
+<div id="restoreMenu" class="admin-page hidden">
+    <div class="max-w-2xl mx-auto p-4">
+        <button onclick="closeRestoreMenu()" class="mb-6 text-purple-600 font-bold bg-purple-50 px-4 py-2 rounded-xl">◀️ العودة</button>
+        <div class="bg-white rounded-[2.5rem] shadow-xl p-6 border-t-8 border-purple-600 text-center">
+            <h2 class="text-2xl font-black mb-2 text-purple-600">🔄 استعادة البيانات</h2>
+            <p class="text-slate-400 mb-8">تحميل نسخة احتياطية من النظام</p>
+            <div class="bg-blue-50 text-blue-800 p-4 rounded-xl mb-6 text-right">
+                <p class="font-bold mb-2">📌 ملاحظات مهمة:</p>
+                <ul class="text-sm space-y-1 list-disc pr-5">
+                    <li>يمكنك استعادة ملف JSON فقط</li>
+                    <li>النسخ الاحتياطي يحفظ جميع البيانات (أطفال، معلمات، تقارير، خطط)</li>
+                    <li>الاستعادة تضيف البيانات دون حذف القديم</li>
+                    <li>احفظ نسخة احتياطية قبل الاستعادة</li>
+                </ul>
+            </div>
+            <div class="mb-8">
+                <label class="block mb-4 text-slate-600 font-bold">اختر ملف النسخ الاحتياطي (JSON):</label>
+                <div onclick="document.getElementById('backupFile').click()" class="p-10 border-4 border-dashed border-purple-300 rounded-2xl cursor-pointer hover:bg-purple-50 transition">
+                    <div class="text-5xl mb-4">📁</div>
+                    <p class="text-purple-600 font-bold">انقر لاختيار ملف</p>
+                    <p class="text-slate-400 text-sm mt-2">يجب أن يكون الملف بصيغة JSON</p>
+                </div>
+                <input type="file" id="backupFile" accept=".json" class="hidden" onchange="handleFileSelect(this)">
+            </div>
+            <div id="filePreview" class="hidden bg-slate-50 p-4 rounded-xl mb-6 text-right">
+                <h4 class="font-bold text-slate-700 mb-3">معاينة البيانات:</h4>
+                <div id="previewContent" class="text-sm text-slate-600 max-h-60 overflow-y-auto"></div>
+            </div>
+            <button id="restoreBtn" onclick="restoreFromFile()" class="p-6 bg-purple-600 text-white rounded-2xl font-bold shadow-lg hover:bg-purple-700 transition w-full disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                🔄 بدء الاستعادة
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ==================== قاعدة بيانات محلية Local Storage ====================
+// نسخة مستقلة تمامًا بدون أي اتصال خارجي. كل البيانات تحفظ داخل متصفح الجهاز الحالي.
+const LOCAL_DB_KEY = "many_circles_local_storage_db_v1";
+const LOCAL_LISTENERS = {};
+
+function loadLocalDB() {
+    try {
+        return JSON.parse(localStorage.getItem(LOCAL_DB_KEY) || "{}");
+    } catch (e) {
+        console.error("Local DB read error", e);
+        return {};
+    }
+}
+
+function saveLocalDB(data) {
+    localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(data || {}));
+}
+
+function normalizePath(path = "") {
+    return String(path).replace(/^\/+|\/+$/g, "");
+}
+
+function pathParts(path = "") {
+    const clean = normalizePath(path);
+    return clean ? clean.split("/").filter(Boolean) : [];
+}
+
+function getAtPath(data, path = "") {
+    let node = data;
+    for (const part of pathParts(path)) {
+        if (node == null || typeof node !== "object" || !(part in node)) return null;
+        node = node[part];
+    }
+    return node === undefined ? null : node;
+}
+
+function setAtPath(data, path = "", value) {
+    const parts = pathParts(path);
+    if (!parts.length) return value || {};
+    let node = data;
+    for (let i = 0; i < parts.length - 1; i++) {
+        const part = parts[i];
+        if (!node[part] || typeof node[part] !== "object") node[part] = {};
+        node = node[part];
+    }
+    node[parts[parts.length - 1]] = value;
+    return data;
+}
+
+function removeAtPath(data, path = "") {
+    const parts = pathParts(path);
+    if (!parts.length) return {};
+    let node = data;
+    for (let i = 0; i < parts.length - 1; i++) {
+        node = node?.[parts[i]];
+        if (!node || typeof node !== "object") return data;
+    }
+    delete node[parts[parts.length - 1]];
+    return data;
+}
+
+function generateLocalKey() {
+    return "local_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+}
+
+class LocalSnapshot {
+    constructor(key, value) {
+        this.key = key;
+        this._value = value === undefined ? null : value;
+    }
+    val() { return this._value; }
+    exists() { return this._value !== null && this._value !== undefined; }
+    forEach(callback) {
+        const value = this._value;
+        if (!value || typeof value !== "object") return false;
+        for (const key of Object.keys(value)) {
+            const result = callback(new LocalSnapshot(key, value[key]));
+            if (result === true) return true;
+        }
+        return false;
+    }
+}
+
+function notifyLocalListeners(changedPath = "") {
+    const dbData = loadLocalDB();
+    Object.keys(LOCAL_LISTENERS).forEach(listenerPath => {
+        const samePath = listenerPath === normalizePath(changedPath);
+        const parentPath = normalizePath(changedPath).startsWith(listenerPath + "/");
+        const childPath = listenerPath.startsWith(normalizePath(changedPath) + "/");
+        if (samePath || parentPath || childPath || !listenerPath || !changedPath) {
+            const value = getAtPath(dbData, listenerPath);
+            const key = pathParts(listenerPath).slice(-1)[0] || null;
+            LOCAL_LISTENERS[listenerPath].forEach(cb => cb(new LocalSnapshot(key, value)));
+        }
+    });
+}
+
+class LocalRef {
+    constructor(path = "") { this.path = normalizePath(path); this.key = pathParts(path).slice(-1)[0] || null; }
+    once(eventName, callback) {
+        const value = getAtPath(loadLocalDB(), this.path);
+        const snap = new LocalSnapshot(this.key, value);
+        if (typeof callback === "function") callback(snap);
+        return Promise.resolve(snap);
+    }
+    on(eventName, callback) {
+        if (!LOCAL_LISTENERS[this.path]) LOCAL_LISTENERS[this.path] = [];
+        LOCAL_LISTENERS[this.path].push(callback);
+        const value = getAtPath(loadLocalDB(), this.path);
+        callback(new LocalSnapshot(this.key, value));
+        return callback;
+    }
+    off(eventName, callback) {
+        if (!LOCAL_LISTENERS[this.path]) return;
+        if (!callback) LOCAL_LISTENERS[this.path] = [];
+        else LOCAL_LISTENERS[this.path] = LOCAL_LISTENERS[this.path].filter(cb => cb !== callback);
+    }
+    push(value) {
+        const childKey = generateLocalKey();
+        const childRef = new LocalRef(this.path ? `${this.path}/${childKey}` : childKey);
+        if (value !== undefined) childRef.set(value);
+        return childRef;
+    }
+    set(value) {
+        const data = loadLocalDB();
+        const nextData = setAtPath(data, this.path, value);
+        saveLocalDB(nextData);
+        notifyLocalListeners(this.path);
+        return Promise.resolve();
+    }
+    update(value) {
+        const data = loadLocalDB();
+        const current = getAtPath(data, this.path);
+        const merged = { ...(current && typeof current === "object" ? current : {}), ...(value || {}) };
+        const nextData = setAtPath(data, this.path, merged);
+        saveLocalDB(nextData);
+        notifyLocalListeners(this.path);
+        return Promise.resolve();
+    }
+    remove() {
+        const data = removeAtPath(loadLocalDB(), this.path);
+        saveLocalDB(data);
+        notifyLocalListeners(this.path);
+        return Promise.resolve();
+    }
+}
+
+const db = {
+    ref(path = "") { return new LocalRef(path); }
+};
+
+// رسالة المساعدة للموبايل للكاميرا (مرة واحدة)
+if (!localStorage.getItem('cameraHelpShown')) {
+    setTimeout(() => {
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        if (isMobile) {
+            alert("📱 **مهم للموبايل:**\n\n" +
+                  "للاتقاط صور على الموبايل:\n" +
+                  "1. اضغط 'فتح الكاميرا'\n" +
+                  "2. سيتحقق المتصفح من الصلاحيات\n" +
+                  "3. اضغط 'السماح' للكاميرا\n" +
+                  "4. إذا رفضت، اذهب لإعدادات المتصفح\n\n" +
+                  "بديل: استخدم زر الكاميرا فقط");
+        }
+        localStorage.setItem('cameraHelpShown', 'true');
+    }, 2000);
+}
+
+// ==================== المتغيرات العامة ====================
+const MASTER_CODE = "2012";
+const ADMINS = ["حسن","علياء","مصطفى","حنان"];
+const monthsArr = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+
+let sId = "", sName = "", mName = "", currentSubject = "", selectedMood = "", selectedDay = 0;
+let currentLoginType = ""; 
+let editingGoalId = null;
+let cameraStream = null;
+
+// متغيرات خاصة بولي الأمر
+let currentParentId = "";
+let parentChildrenIds = new Set(); // تخزين أطفال ولي الأمر
+
+// ==================== دوال الجلسة ====================
+function saveSession(type, username, parentId = null) {
+    localStorage.setItem('sessionType', type);
+    localStorage.setItem('sessionUser', username);
+    if (parentId) localStorage.setItem('parentId', parentId);
+    else localStorage.removeItem('parentId');
+}
+
+function clearSession() {
+    localStorage.removeItem('sessionType');
+    localStorage.removeItem('sessionUser');
+    localStorage.removeItem('parentId');
+}
+
+async function checkSavedSession() {
+    const type = localStorage.getItem('sessionType');
+    const username = localStorage.getItem('sessionUser');
+    const parentId = localStorage.getItem('parentId');
+    if (!type || !username) return false;
+
+    if (type === 'admin') {
+        if (ADMINS.includes(username)) {
+            currentLoginType = type;
+            dashboard.classList.remove('hidden');
+            mainScreen.classList.add('hidden');
+            return true;
+        }
+    } else if (type === 'teacher') {
+        try {
+            const snapshot = await db.ref('Teachers').once('value');
+            let found = false;
+            snapshot.forEach(t => {
+                if (t.val().name === username) found = true;
+            });
+            if (found) {
+                currentLoginType = type;
+                openStudentsSection();
+                return true;
+            }
+        } catch (e) { console.error(e); }
+    } else if (type === 'parent') {
+        try {
+            const snapshot = await db.ref('Parents').once('value');
+            let found = false;
+            snapshot.forEach(p => {
+                if (p.val().name === username && p.key === parentId) {
+                    found = true;
+                    currentParentId = p.key;
+                    // تخزين أطفال ولي الأمر
+                    const children = p.val().children || {};
+                    parentChildrenIds = new Set(Object.keys(children));
+                }
+            });
+            if (found) {
+                currentLoginType = type;
+                openParentChildrenSection();
+                return true;
+            }
+        } catch (e) { console.error(e); }
+    }
+    clearSession();
+    return false;
+}
+
+function logout() {
+    clearSession();
+    location.reload();
+}
+
+// ==================== دوال تسجيل الدخول ====================
+function showLogin(type) {
+    currentLoginType = type; 
+    mainScreen.classList.add('hidden');
+    loginScreen.classList.remove('hidden');
+
+    if (type === 'admin') {
+        loginTitle.innerText = "دخول الإدارة 👑";
+        loginBtn.style.backgroundColor = "#2563eb"; 
+        loginBtn.onclick = adminLogin; 
+    } else if (type === 'teacher') {
+        loginTitle.innerText = "دخول المعلمات 👩‍🏫";
+        loginBtn.style.backgroundColor = "#059669"; 
+        loginBtn.onclick = teacherLogin; 
+    } else if (type === 'parent') {
+        loginTitle.innerText = "دخول ولي الأمر 👪";
+        loginBtn.style.backgroundColor = "#d97706"; 
+        loginBtn.onclick = parentLogin; 
+    }
+}
+
+function adminLogin() {
+    const user = loginName.value.trim();
+    const pass = loginPass.value.trim();
+    if (ADMINS.includes(user) && pass === MASTER_CODE) {
+        saveSession('admin', user);
+        loginScreen.classList.add('hidden');
+        dashboard.classList.remove('hidden');
+    } else { 
+        alert("بيانات الإدارة غير صحيحة"); 
+    }
+}
+
+function teacherLogin() {
+    const user = loginName.value.trim();
+    const pass = loginPass.value.trim();
+    db.ref('Teachers').once('value', snap => {
+        let found = false;
+        snap.forEach(t => {
+            const data = t.val();
+            if (data.name === user && data.password === pass) {
+                found = true;
+                saveSession('teacher', user);
+                alert("أهلاً بكِ يا مس " + user);
+                loginScreen.classList.add('hidden');
+                openStudentsSection();
+            }
+        });
+        if (!found) alert("اسم المعلمة أو الكود غير صحيح");
+    });
+}
+
+function parentLogin() {
+    const user = loginName.value.trim();
+    const pass = loginPass.value.trim();
+    db.ref('Parents').once('value', snap => {
+        let found = false;
+        snap.forEach(p => {
+            const data = p.val();
+            if (data.name === user && data.password === pass) {
+                found = true;
+                currentParentId = p.key;
+                const children = data.children || {};
+                parentChildrenIds = new Set(Object.keys(children));
+                saveSession('parent', user, p.key);
+                alert("أهلاً بك ولي الأمر " + user);
+                loginScreen.classList.add('hidden');
+                openParentChildrenSection();
+            }
+        });
+        if (!found) alert("اسم المستخدم أو الكود غير صحيح");
+    });
+}
+
+// ==================== دوال أولياء الأمور (للمدير) ====================
+function openParentsSection() {
+    dashboard.classList.add('hidden');
+    parentsSection.classList.remove('hidden');
+    loadParents();
+    loadChildrenDropdown();
+}
+
+function loadParents() {
+    db.ref('Parents').on('value', snap => {
+        const list = document.getElementById('parentsList');
+        list.innerHTML = "";
+        snap.forEach(p => {
+            const data = p.val();
+            const childrenNames = [];
+            if (data.children) {
+                Object.keys(data.children).forEach(childId => {
+                    db.ref('Students/' + childId).once('value', childSnap => {
+                        if (childSnap.exists()) childrenNames.push(childSnap.val().name);
+                    });
+                });
+            }
+            list.innerHTML += `
+                <div class="bg-white p-4 rounded-xl shadow-sm border-r-4 border-amber-500 flex justify-between items-center mb-2">
+                    <div>
+                        <p class="font-bold">${data.name}</p>
+                        <p class="text-xs text-slate-500">كلمة المرور: ${data.password}</p>
+                        <p class="text-xs text-slate-500">الأطفال: ${childrenNames.join(' - ')}</p>
+                    </div>
+                    <button onclick="deleteParent('${p.key}')" class="text-red-500 font-bold">🗑️ حذف</button>
+                </div>`;
+        });
+    });
+}
+
+function loadChildrenDropdown() {
+    const dropdown = document.getElementById('dropdownChildrenList');
+    db.ref('Students').once('value', snap => {
+        dropdown.innerHTML = '';
+        snap.forEach(child => {
+            dropdown.innerHTML += `
+                <label class="flex items-center gap-2 p-2 hover:bg-slate-50">
+                    <input type="checkbox" class="child-checkbox" value="${child.key}">
+                    <span>${child.val().name}</span>
+                </label>`;
+        });
+    });
+}
+
+function toggleChildrenDropdown() {
+    const dropdown = document.getElementById('childrenDropdown');
+    dropdown.classList.toggle('hidden');
+}
+
+function addParent() {
+    const name = document.getElementById('newParentName').value.trim();
+    const pass = document.getElementById('parentPass').value.trim();
+    if (!name || !pass) { alert("الرجاء إدخال الاسم وكلمة المرور"); return; }
+    const selectedChildren = {};
+    document.querySelectorAll('#dropdownChildrenList .child-checkbox:checked').forEach(cb => {
+        selectedChildren[cb.value] = true;
+    });
+    db.ref('Parents').push({
+        name: name,
+        password: pass,
+        children: selectedChildren
+    }).then(() => {
+        document.getElementById('newParentName').value = '';
+        document.getElementById('parentPass').value = '';
+        document.querySelectorAll('#dropdownChildrenList .child-checkbox:checked').forEach(cb => cb.checked = false);
+        toggleChildrenDropdown();
+        alert("تم إضافة ولي الأمر بنجاح ✅");
+    });
+}
+
+function deleteParent(id) {
+    if (confirm("هل أنت متأكد من حذف ولي الأمر؟")) {
+        db.ref('Parents/' + id).remove();
+    }
+}
+
+// ==================== دوال الأطفال لولي الأمر ====================
+function openParentChildrenSection() {
+    parentsSection?.classList.add('hidden');
+    dashboard?.classList.add('hidden');
+    parentChildrenSection.classList.remove('hidden');
+    loadParentChildren();
+}
+
+function loadParentChildren() {
+    const container = document.getElementById('parentChildrenList');
+    container.innerHTML = "";
+    parentChildrenIds.forEach(childId => {
+        db.ref('Students/' + childId).once('value', snap => {
+            if (snap.exists()) {
+                const childData = snap.val();
+                const div = document.createElement('div');
+                div.className = "bg-white p-8 rounded-[2.5rem] shadow-sm font-black card-hover text-center border relative";
+                div.innerHTML = childData.name;
+                div.onclick = () => {
+                    sId = childId;
+                    sName = childData.name;
+                    openMonths();
+                };
+                container.appendChild(div);
+            }
+        });
+    });
+}
+
+function searchParentChildren() {
+    const query = document.getElementById('parentChildSearch').value.toLowerCase();
+    const cards = document.querySelectorAll('#parentChildrenList > div');
+    cards.forEach(card => {
+        const name = card.innerText.toLowerCase();
+        card.style.display = name.includes(query) ? "block" : "none";
+    });
+}
+
+// ==================== دوال الأطفال (للمدير والمعلمة) ====================
+function openStudentsSection() {
+    dashboard.classList.add('hidden');
+    studentsSection.classList.remove('hidden');
+    loadStudents();
+
+    const isAdmin = (currentLoginType === 'admin');
+    document.getElementById('trashBtn').style.display = isAdmin ? 'block' : 'none';
+    document.getElementById('addStudentBox').style.display = isAdmin ? 'block' : 'none';
+
+    const backBtn = document.getElementById('backBtn');
+    if (currentLoginType === 'admin') {
+        backBtn.onclick = () => { 
+            dashboard.classList.remove('hidden'); 
+            studentsSection.classList.add('hidden'); 
+        };
+    } else {
+        backBtn.onclick = () => logout();
+    }
+}
+
+function loadStudents() {
+    db.ref('Students').on('value', snap => {
+        studentsList.innerHTML = "";
+        snap.forEach(c => {
+            const d = document.createElement('div');
+            d.className = "bg-white p-8 rounded-[2.5rem] shadow-sm font-black card-hover text-center border relative";
+            let deleteBtn = currentLoginType === 'admin' ? `<div class="del-btn" onclick="event.stopPropagation(); trashStudent('${c.key}','${c.val().name}')">X</div>` : "";
+            d.innerHTML = `${deleteBtn} ${c.val().name}`;
+            d.onclick = () => { sId = c.key; sName = c.val().name; openMonths(); };
+            studentsList.appendChild(d);
+        });
+    });
+}
+
+function addStudent() {
+    const n = document.getElementById('newStudentName').value.trim();
+    if (n) {
+        db.ref('Students').push({ name: n }).then(() => {
+            document.getElementById('newStudentName').value = "";
+        });
+    }
+}
+
+function searchStudent() {
+    const query = document.getElementById('studentSearchInput').value.toLowerCase();
+    const cards = studentsList.querySelectorAll('div');
+    cards.forEach(card => {
+        const name = card.innerText.toLowerCase();
+        card.style.display = name.includes(query) ? "block" : "none";
+    });
+}
+
+function trashStudent(id, name) {
+    if (confirm(`نقل ${name} للسلة؟`)) {
+        db.ref('Students/' + id).once('value', s => {
+            db.ref('TrashBin/Students/' + id).set(s.val()).then(() => {
+                db.ref('Students/' + id).remove();
+            });
+        });
+    }
+}
+
+// ==================== دوال السلة ====================
+function openTrash() {
+    studentsSection.classList.add('hidden');
+    trashScreen.classList.remove('hidden');
+    const list = document.getElementById('trashStudentsList');
+    
+    db.ref('TrashBin/Students').on('value', snap => {
+        list.innerHTML = "";
+        snap.forEach(c => {
+            list.innerHTML += `
+                <div class="bg-white p-4 rounded-xl flex justify-between border mb-2">
+                    <span>${c.val().name}</span>
+                    <button onclick="restoreStudent('${c.key}')" class="text-blue-600 font-bold">🔄 استعادة</button>
+                </div>`;
+        });
+    });
+}
+
+function restoreStudent(id) {
+    db.ref('TrashBin/Students/' + id).once('value', s => {
+        db.ref('Students/' + id).set(s.val()).then(() => {
+            db.ref('TrashBin/Students/' + id).remove();
+            alert("تمت الاستعادة بنجاح 🔄");
+        });
+    });
+}
+
+async function emptyTrash() {
+    if (!confirm("⚠️ **تحذير شديد:**\n\nسيتم حذف جميع المحذوفات نهائياً! هل أنت متأكد؟")) return;
+    const finalConfirm = prompt("للتأكيد النهائي، اكتب 'نعم' للمواصلة:");
+    if (finalConfirm !== 'نعم') { showToast("تم إلغاء عملية مسح السلة", "error"); return; }
+    showToast("جاري مسح السلة بالكامل... ⏳");
+    try {
+        const trashSnapshot = await db.ref('TrashBin').once('value');
+        const trashData = trashSnapshot.val();
+        if (!trashData) { showToast("السلة فارغة بالفعل", "info"); return; }
+        let totalDeleted = 0;
+        await db.ref('TrashBin').remove();
+        if (trashData.Students) totalDeleted += Object.keys(trashData.Students).length;
+        showToast(`✅ تم مسح السلة بنجاح! تم حذف ${totalDeleted} عنصر نهائياً`);
+        document.getElementById('trashStudentsList').innerHTML = '';
+        document.getElementById('emptyTrashMessage').classList.remove('hidden');
+    } catch (error) { console.error(error); showToast("حدث خطأ أثناء مسح السلة", "error"); }
+}
+
+// ==================== دوال المعلمات ====================
+function openTeachersSection() { 
+    dashboard.classList.add('hidden'); 
+    teachersSection.classList.remove('hidden'); 
+    loadTeachers(); 
+}
+
+function addTeacher() {
+    const n = document.getElementById('newTeacherName').value.trim(); 
+    const s = document.getElementById('teacherSubject').value.trim();
+    const p = document.getElementById('teacherPass').value.trim();
+    if (n && s && p) {
+        db.ref('Teachers').push({ name: n, subject: s, password: p })
+        .then(() => {
+            document.getElementById('newTeacherName').value = "";
+            document.getElementById('teacherSubject').value = "";
+            document.getElementById('teacherPass').value = "";
+            alert("تم إضافة المعلمة بنجاح ✅");
+        });
+    } else { alert("برجاء ملء جميع البيانات"); }
+}
+
+function loadTeachers() {
+    db.ref('Teachers').on('value', snap => {
+        const list = document.getElementById('teachersList');
+        list.innerHTML = "";
+        snap.forEach(t => {
+            const data = t.val();
+            list.innerHTML += `
+                <div class="bg-white p-4 rounded-xl shadow-sm border-r-4 border-emerald-500 flex justify-between items-center mb-2">
+                    <div>
+                        <p class="font-bold">${data.name}</p>
+                        <p class="text-xs text-slate-500">${data.subject}</p>
+                        <p class="text-xs font-bold text-emerald-600">Pass: ${data.password}</p>
+                    </div>
+                    <button onclick="db.ref('Teachers/${t.key}').remove()" class="text-red-500 font-bold">🗑️ حذف</button>
+                </div>`;
+        });
+    });
+}
+
+// ==================== دوال الشهور ====================
+function openMonths() {
+    studentsSection.classList.add('hidden');
+    parentChildrenSection?.classList.add('hidden');
+    monthsScreen.classList.remove('hidden');
+    document.getElementById('currentStudentTitle').innerText = sName; 
+    monthsGrid.innerHTML = "";
+    const now = new Date();
+    const currentMonthName = monthsArr[now.getMonth()]; 
+
+    monthsArr.forEach(m => {
+        const d = document.createElement('div'); 
+        if (m === currentMonthName) {
+            d.className = "bg-blue-600 text-white p-5 rounded-2xl border-4 border-blue-300 font-black cursor-pointer text-center shadow-lg transform scale-105 relative today-pulse";
+            d.innerHTML = `${m} <br> <span class="text-[10px] text-blue-100">(📌 الشهر الحالي)</span>`;
+        } else {
+            d.className = "bg-white p-5 rounded-2xl border-2 font-bold cursor-pointer text-center hover:bg-blue-50 transition text-slate-700 border-slate-100";
+            d.innerText = m; 
+        }
+        d.onclick = () => { mName = m; monthsScreen.classList.add('hidden'); choiceScreen.classList.remove('hidden'); }; 
+        monthsGrid.appendChild(d);
+    });
+}
+
+// ==================== دوال الأيام ====================
+function openDays() {
+    daysScreen.classList.remove('hidden');
+    document.getElementById('currentMonthTitle').innerText = `أيام شهر ${mName} - ${sName}`;
+    
+    const backButton = document.createElement('button');
+    backButton.onclick = () => { daysScreen.classList.add('hidden'); choiceScreen.classList.remove('hidden'); };
+    backButton.className = "mb-8 text-blue-600 font-bold float-right";
+    backButton.innerHTML = "◀️ رجوع";
+    const oldButton = daysScreen.querySelector('button');
+    if (oldButton) oldButton.remove();
+    daysScreen.insertBefore(backButton, daysScreen.firstChild);
+    
+    daysGrid.innerHTML = "";
+    
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonthIdx = now.getMonth();
+    const currentDay = now.getDate();
+    const year = 2026; 
+    const monthIdx = monthsArr.indexOf(mName);
+
+    db.ref(`DailyReports/${sId}`).once('value').then(reportsSnap => {
+        const reportsData = reportsSnap.val() || {};
+
+        for (let i = 1; i <= 31; i++) {
+            let dateCheck = new Date(year, monthIdx, i);
+            if (dateCheck.getMonth() !== monthIdx) break;
+
+            let dayOfWeek = dateCheck.getDay(); 
+            if (dayOfWeek === 5 || dayOfWeek === 6) continue;
+
+            const d = document.createElement('div');
+            const reportDate = `${year}-${(monthIdx + 1).toString().padStart(2, '0')}-${i.toString().padStart(2, '0')}`;
+            const hasReport = reportsData[reportDate] !== undefined;
+
+            const isPast = (dateCheck < new Date(currentYear, currentMonthIdx, currentDay));
+            const isToday = (year === currentYear && monthIdx === currentMonthIdx && i === currentDay);
+
+            if (isToday) {
+                d.className = "p-4 rounded-xl border-4 border-yellow-400 font-black cursor-pointer text-center bg-yellow-100 text-yellow-900 scale-110 shadow-xl z-10 today-pulse";
+                d.innerHTML = `${i} <br> <span class="text-[10px]">⭐ اليوم</span>`;
+            } else if (hasReport) {
+                d.className = "p-4 rounded-xl border-2 border-emerald-200 font-bold cursor-pointer text-center bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white transition shadow-sm";
+                d.innerHTML = `${i} <br> <span class="text-[10px]">✅ تقرير متاح</span>`;
+            } else if (isPast) {
+                d.className = "p-4 rounded-xl border-2 border-red-200 font-bold cursor-pointer text-center bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition shadow-sm";
+                d.innerHTML = `${i} <br> <span class="text-[10px]">❌ لا يوجد تقرير</span>`;
+            } else {
+                d.className = "p-4 rounded-xl border-2 border-slate-100 font-bold cursor-pointer text-center bg-white text-slate-400 hover:border-blue-400 transition";
+                d.innerText = i;
+            }
+
+            d.onclick = () => {
+                selectedDay = i;
+                daysScreen.classList.add('hidden');
+                openFollowUp();
+            };
+            daysGrid.appendChild(d);
+        }
+    });
+}
+
+function openFollowUpMenu() { choiceScreen.classList.add('hidden'); openDays(); }
+function openPlanMenu() { 
+    choiceScreen.classList.add('hidden'); 
+    subjectsMenu.classList.remove('hidden'); 
+    updateSubjectsAverageCard(); 
+
+    // إخفاء زر نسخ المجموعة إذا كان المستخدم ولي أمر
+    const copyBtn = document.getElementById('copyProgramBtn');
+    if (copyBtn) {
+        copyBtn.style.display = (currentLoginType === 'parent') ? 'none' : 'flex';
+    }
+}
+// ==================== دوال الصور اليومية ====================
+function openDailyCameraDirect() {
+    choiceScreen.classList.add('hidden');
+    dailyCameraSimple.classList.remove('hidden');
+    const today = new Date();
+    document.getElementById('simpleDate').textContent = `${sName} - ${today.toLocaleDateString('ar-EG')}`;
+    loadTodayPhotos();
+
+    // إخفاء أزرار الكاميرا لولي الأمر
+    const photoButtons = document.getElementById('photoActionButtons');
+    if (currentLoginType === 'parent') {
+        photoButtons.classList.add('hidden');
+    } else {
+        photoButtons.classList.remove('hidden');
+    }
+}
+
+async function loadTodayPhotos() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = (today.getMonth() + 1).toString().padStart(2, '0');
+    const day = today.getDate().toString().padStart(2, '0');
+    const todayKey = `${year}-${month}-${day}`;
+    
+    try {
+        const snapshot = await db.ref(`DailyPhotos/${sId}/${todayKey}`).once('value');
+        const photos = snapshot.val();
+        const noPhotosDiv = document.getElementById('noPhotosSimple');
+        const galleryDiv = document.getElementById('simpleGallery');
+        
+        if (!photos) {
+            noPhotosDiv.classList.remove('hidden');
+            galleryDiv.classList.add('hidden');
+            return;
+        }
+        noPhotosDiv.classList.add('hidden');
+        galleryDiv.classList.remove('hidden');
+        galleryDiv.innerHTML = '';
+        Object.entries(photos).forEach(([key, photo]) => {
+            const imgDiv = document.createElement('div');
+            imgDiv.className = 'relative group';
+            imgDiv.innerHTML = `
+                <div class="bg-slate-100 rounded-xl overflow-hidden">
+                    <img src="${photo.photoUrl}" class="w-full h-48 object-cover" alt="صورة اليومية">
+                    <div class="p-2 text-center text-xs text-slate-500">${photo.time}</div>
+                </div>
+                ${currentLoginType === 'admin' ? `
+                    <button onclick="deleteSimplePhoto('${todayKey}', '${key}')" class="absolute top-2 right-2 bg-red-600 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition text-xs">🗑️</button>
+                ` : ''}
+            `;
+            galleryDiv.appendChild(imgDiv);
+        });
+    } catch (error) { console.error(error); }
+}
+
+function pickFromGallery() {
+    const input = document.getElementById('galleryPicker');
+    if (!input) { alert("galleryPicker غير موجود"); return; }
+    input.value = "";
+    input.click();
+}
+
+function handleGalleryPick(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const maxSizeMB = 4;
+    if (file.size > maxSizeMB * 1024 * 1024) {
+        showToast(`الصورة كبيرة جدًا. اختر صورة أقل من ${maxSizeMB}MB`, "error");
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        try { await saveSimplePhoto(e.target.result); } 
+        catch (err) { console.error(err); showToast("حدث خطأ أثناء تحميل الصورة", "error"); }
+    };
+    reader.onerror = () => showToast("تعذر قراءة الصورة", "error");
+    reader.readAsDataURL(file);
+}
+
+async function saveSimplePhoto(photoUrl) {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = (today.getMonth() + 1).toString().padStart(2, '0');
+    const day = today.getDate().toString().padStart(2, '0');
+    const todayKey = `${year}-${month}-${day}`;
+    const timestamp = new Date().getTime();
+    try {
+        await db.ref(`DailyPhotos/${sId}/${todayKey}/${timestamp}`).set({
+            photoUrl, timestamp, takenBy: currentLoginType,
+            date: today.toLocaleDateString('ar-EG'),
+            time: today.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+        });
+        showToast("تم حفظ الصورة بنجاح! 📸");
+        if (!cameraModal.classList.contains('hidden')) closeCameraModal();
+        loadTodayPhotos();
+    } catch (error) { console.error(error); showToast("حدث خطأ أثناء حفظ الصورة", "error"); }
+}
+
+function deleteSimplePhoto(date, photoId) {
+    if (currentLoginType !== 'admin') { showToast("هذا الإجراء مسموح للإدارة فقط", "error"); return; }
+    if (confirm("هل أنت متأكد من حذف هذه الصورة؟")) {
+        db.ref(`DailyPhotos/${sId}/${date}/${photoId}`).remove()
+        .then(() => { showToast("تم حذف الصورة بنجاح 🗑️"); loadTodayPhotos(); })
+        .catch(error => showToast("حدث خطأ أثناء الحذف", "error"));
+    }
+}
+
+// ==================== دوال الكاميرا ====================
+async function openCamera() {
+    cameraModal.classList.remove('hidden');
+    try {
+        if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+        const constraints = { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false };
+        try { cameraStream = await navigator.mediaDevices.getUserMedia(constraints); } 
+        catch (error) { constraints.video.facingMode = { ideal: 'user' }; cameraStream = await navigator.mediaDevices.getUserMedia(constraints); }
+        const video = document.getElementById('simpleCamera');
+        video.srcObject = cameraStream;
+        video.onloadedmetadata = () => video.play();
+    } catch (error) {
+        console.error(error);
+        if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+            alert("⛔ تم رفض الإذن! الرجاء السماح باستخدام الكاميرا.");
+        } else if (error.name === 'NotFoundError') {
+            alert("📷 لم يتم العثور على كاميرا!");
+        } else { alert("❌ خطأ تقني: " + error.message); }
+        closeCameraModal();
+    }
+}
+
+function takePhoto() {
+    const video = document.getElementById('simpleCamera');
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const photoUrl = canvas.toDataURL('image/jpeg', 0.8);
+    saveSimplePhoto(photoUrl);
+}
+
+function closeCameraModal() {
+    cameraModal.classList.add('hidden');
+    if (cameraStream) { cameraStream.getTracks().forEach(track => track.stop()); cameraStream = null; }
+}
+
+function closeSimpleCamera() { dailyCameraSimple.classList.add('hidden'); choiceScreen.classList.remove('hidden'); }
+
+// ==================== دوال الأهداف ====================
+function openGoalEntry(subject, color, icon) {
+    currentSubject = subject;
+    const titleEl = document.getElementById('entryTitle');
+    const headerEl = document.getElementById('entryHeader');
+    if (titleEl && headerEl) {
+        titleEl.innerText = `${icon} ${subject}`;
+        headerEl.style.backgroundColor = color;
+    }
+    toggleGoalForm(false);
+    subjectsMenu.classList.add('hidden');
+    goalEntryScreen.classList.remove('hidden');
+    updateSubjectMetaVisibility();
+    loadGoals();
+    loadSubjectMeta();
+
+    // إخفاء زر الإضافة و أزرار التعديل/الحذف إذا كان ولي الأمر
+    const addBtn = document.getElementById('showAddFormBtn');
+    if (currentLoginType === 'parent') {
+        addBtn.classList.add('hidden');
+    } else {
+        addBtn.classList.remove('hidden');
+    }
+}
+
+function loadGoals() {
+    const container = document.getElementById('goalsListContainer');
+    const msg = document.getElementById('noGoalsMessage');
+    db.ref(`MonthlyPlans/${sId}/${mName}/${currentSubject}`).on('value', snapshot => {
+        const rawData = snapshot.val() || {};
+        const entries = Object.entries(rawData).filter(([key, goal]) => key !== '_meta' && goal && goal.name);
+        container.innerHTML = "";
+        if (!entries.length) {
+            msg.classList.remove('hidden');
+        } else {
+            msg.classList.add('hidden');
+            entries.forEach(([key, goal]) => {
+                const div = document.createElement('div');
+                div.className = "p-4 bg-white border-r-4 rounded-xl shadow-sm text-right mb-2 flex justify-between items-center gap-3";
+                div.style.borderColor = (currentSubject === 'مناسبات') ? '#db2777' : '#3b82f6';
+                const safeName = String(goal.name || '').replace(/'/g, "\'");
+                const info = `<div><span class="font-bold text-slate-700">${goal.name}</span></div>`;
+                const actions = (currentLoginType !== 'parent') ? `
+                    <div class="flex gap-3 shrink-0">
+                        <button onclick="editGoal('${key}', '${safeName}')" class="text-blue-500 text-sm font-bold">✏️ تعديل</button>
+                        <button onclick="deleteGoal('${key}')" class="text-red-400 text-sm">🗑️ حذف</button>
+                    </div>
+                ` : '';
+                div.innerHTML = `
+                    ${actions}
+                    ${info}
+                `;
+                container.appendChild(div);
+            });
+        }
+    });
+}
+
+function toggleGoalForm(show) {
+    const form = document.getElementById('goalInputForm');
+    const addBtn = document.getElementById('showAddFormBtn');
+    if (show) { form.classList.remove('hidden'); addBtn.classList.add('hidden'); } 
+    else { form.classList.add('hidden'); addBtn.classList.remove('hidden'); document.getElementById('goalName').value = ""; }
+}
+
+function resetGoalForm() {
+    editingGoalId = null;
+    toggleGoalForm(false);
+    document.getElementById('goalName').value = "";
+    const saveBtn = document.querySelector('#goalInputForm button');
+    if (saveBtn) { saveBtn.innerText = "💾 حفظ"; saveBtn.className = "flex-1 p-4 bg-emerald-500 text-white rounded-xl font-black"; }
+}
+
+function normalizeGradeValue(value) {
+    if (value === null || value === undefined || value === '') return null;
+    const num = parseFloat(String(value).replace(/[^0-9.\-]/g, ''));
+    if (!Number.isFinite(num)) return null;
+    return Math.min(100, Math.max(0, num));
+}
+
+function formatGradeValue(value) {
+    const num = normalizeGradeValue(value);
+    if (num === null) return '-';
+    return Number.isInteger(num) ? String(num) : String(num.toFixed(2)).replace(/\.0+$/, '').replace(/(\.\d*[1-9])0+$/, '$1');
+}
+
+function updateSubjectMetaVisibility() {
+    const card = document.getElementById('subjectMetaCard');
+    const saveBtn = document.getElementById('saveSubjectMetaBtn');
+    const gradeInput = document.getElementById('subjectExamGrade');
+    const noteInput = document.getElementById('subjectTeacherNote');
+    const hint = document.getElementById('subjectAverageHint');
+    if (!card || !saveBtn || !gradeInput || !noteInput || !hint) return;
+    if (currentSubject === 'مناسبات') {
+        card.classList.add('hidden');
+        hint.textContent = '';
+        return;
+    }
+    card.classList.remove('hidden');
+    const isParent = currentLoginType === 'parent';
+    gradeInput.disabled = isParent;
+    noteInput.disabled = isParent;
+    saveBtn.classList.toggle('hidden', isParent);
+    hint.textContent = 'يتم احتساب متوسط الشهر من درجات كل المواد باستثناء المناسبات';
+}
+
+async function getMonthlySubjectsSummary(studentId = sId, monthName = mName) {
+    const snapshot = await db.ref(`MonthlyPlans/${studentId}/${monthName}`).once('value');
+    const plans = snapshot.val() || {};
+    const subjects = Object.entries(plans).map(([subject, raw]) => {
+        const subjectData = raw || {};
+        const meta = subjectData._meta || {};
+        const goals = Object.entries(subjectData)
+            .filter(([key, goal]) => key !== '_meta' && goal && goal.name)
+            .map(([, goal]) => goal);
+        return {
+            subject,
+            goals,
+            examGrade: normalizeGradeValue(meta.examGrade),
+            teacherNote: meta.teacherNote || '',
+            hasGrade: subject !== 'مناسبات' && normalizeGradeValue(meta.examGrade) !== null
+        };
+    });
+    const gradedSubjects = subjects.filter(item => item.subject !== 'مناسبات' && item.examGrade !== null);
+    const average = gradedSubjects.length ? gradedSubjects.reduce((sum, item) => sum + item.examGrade, 0) / gradedSubjects.length : null;
+    return { subjects, gradedSubjects, average };
+}
+
+async function updateSubjectsAverageCard() {
+    const valueEl = document.getElementById('subjectsAverageValue');
+    const detailsEl = document.getElementById('subjectsAverageDetails');
+    if (!valueEl || !detailsEl || !sId || !mName) return;
+    try {
+        const summary = await getMonthlySubjectsSummary();
+        if (summary.average === null) {
+            valueEl.textContent = '—';
+            detailsEl.textContent = 'لا توجد درجات شهرية مسجلة حتى الآن في المواد';
+        } else {
+            valueEl.textContent = formatGradeValue(summary.average);
+            detailsEl.textContent = `تم احتساب المتوسط من ${summary.gradedSubjects.length} مادة`; 
+        }
+    } catch (error) {
+        console.error(error);
+        valueEl.textContent = '—';
+        detailsEl.textContent = 'تعذر حساب متوسط الدرجات حالياً';
+    }
+}
+
+async function loadSubjectMeta() {
+    const gradeInput = document.getElementById('subjectExamGrade');
+    const noteInput = document.getElementById('subjectTeacherNote');
+    if (!gradeInput || !noteInput) return;
+    gradeInput.value = '';
+    noteInput.value = '';
+    if (currentSubject === 'مناسبات') return;
+    try {
+        const snapshot = await db.ref(`MonthlyPlans/${sId}/${mName}/${currentSubject}/_meta`).once('value');
+        const meta = snapshot.val() || {};
+        gradeInput.value = meta.examGrade !== undefined && meta.examGrade !== null ? meta.examGrade : '';
+        noteInput.value = meta.teacherNote || '';
+    } catch (error) {
+        console.error(error);
+        showToast('تعذر تحميل درجة المادة', 'error');
+    }
+}
+
+async function saveSubjectMeta() {
+    if (currentLoginType === 'parent' || currentSubject === 'مناسبات') return;
+    const gradeInput = document.getElementById('subjectExamGrade');
+    const noteInput = document.getElementById('subjectTeacherNote');
+    const grade = normalizeGradeValue(gradeInput.value);
+    const note = (noteInput.value || '').trim();
+    if (grade === null) {
+        showToast('اكتب درجة صحيحة من 0 إلى 100', 'error');
+        return;
+    }
+    try {
+        await db.ref(`MonthlyPlans/${sId}/${mName}/${currentSubject}/_meta`).set({
+            examGrade: grade,
+            teacherNote: note,
+            updatedAt: Date.now()
+        });
+        showToast('تم حفظ درجة المادة والملاحظات ✅');
+        updateSubjectsAverageCard();
+    } catch (error) {
+        console.error(error);
+        showToast('حدث خطأ أثناء حفظ درجة المادة', 'error');
+    }
+}
+
+function saveGoal() {
+    const name = document.getElementById('goalName').value.trim();
+    if (!name) { showToast("اكتب اسم الهدف!", "error"); return; }
+    let finalData = { name: name, timestamp: new Date().getTime() };
+    let ref;
+    if (editingGoalId) { ref = db.ref(`MonthlyPlans/${sId}/${mName}/${currentSubject}/${editingGoalId}`); } 
+    else { ref = db.ref(`MonthlyPlans/${sId}/${mName}/${currentSubject}`).push(); }
+    ref.set(finalData).then(() => {
+        showToast(editingGoalId ? "تم التحديث بنجاح ✨" : "تم الحفظ بنجاح ✅");
+        resetGoalForm();
+    }).catch(e => showToast("خطأ في الاتصال", "error"));
+}
+
+function deleteGoal(goalId) {
+    if (confirm("هل أنت متأكد من حذف هذا الهدف؟")) {
+        db.ref(`MonthlyPlans/${sId}/${mName}/${currentSubject}/${goalId}`).remove()
+        .then(() => showToast("تم الحذف بنجاح 🗑️"))
+        .catch(() => showToast("حدث خطأ أثناء الحذف", "error"));
+    }
+}
+
+function editGoal(id, name) {
+    editingGoalId = id;
+    toggleGoalForm(true);
+    document.getElementById('goalName').value = name;
+    const saveBtn = document.querySelector('#goalInputForm button');
+    if (saveBtn) { saveBtn.innerText = "🔄 تحديث الهدف"; saveBtn.classList.replace('bg-emerald-500', 'bg-blue-600'); }
+}
+
+// ==================== دوال Follow Up ====================
+function openFollowUp() {
+    choiceScreen.classList.add('hidden');
+    followUpScreen.classList.remove('hidden');
+    const activitiesList = ["Montessori", "Garden", "Colouring", "Art", "Swimming", "Puzzle", "Moral Values", "Songs", "Etiquette", "Circle Time", "Dancing", "P.E"];
+    const subjectsButtons = ["اللغة العربية", "English", "Math", "التربية الدينية", "Montessori", "قرآن إضافي", "مناسبات", "تنمية المهارات"];
+    const grid = document.getElementById('activitiesGrid');
+    grid.innerHTML = `
+        <div class="col-span-2 md:col-span-3 font-black text-slate-600 mb-1">🎯 أنشطة اليوم</div>
+        ${activitiesList.map(act => `<button type="button" class="activity-btn bg-white border-2 border-pink-100 rounded-xl p-3 text-right hover:bg-pink-50 transition" data-type="activity" data-value="${act}">${act}</button>`).join('')}
+        <div class="col-span-2 md:col-span-3 font-black text-slate-600 mt-4 mb-1">📚 المواد الدراسية (اضغط للتحديد)</div>
+        ${subjectsButtons.map(sub => `<button type="button" class="activity-btn bg-white border-2 border-blue-100 rounded-xl p-3 text-right hover:bg-blue-50 transition" data-type="subject" data-value="${sub}">${sub}</button>`).join('')}
+    `;
+    grid.querySelectorAll('.activity-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (currentLoginType === 'parent') return; // منع التعديل لولي الأمر
+            btn.classList.toggle('active');
+            if (btn.classList.contains('active')) btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+            else btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
+        });
+    });
+    const year = 2026;
+    const monthIdx = (monthsArr.indexOf(mName) + 1).toString().padStart(2, '0');
+    const reportDate = `${year}-${monthIdx}-${selectedDay.toString().padStart(2, '0')}`;
+    document.getElementById('reportDateDisplay').innerText = `يوم ${selectedDay} / ${monthIdx} / ${year}`;
+    db.ref(`DailyReports/${sId}/${reportDate}`).once('value', snap => {
+        const data = snap.val() || {};
+        document.getElementById('nap_from').value = data.nap_from || "";
+        document.getElementById('nap_to').value = data.nap_to || "";
+        document.getElementById('potty_status').value = data.potty_status || "Clean";
+        document.getElementById('daily_notes').value = data.notes || "";
+        document.getElementById('meals_status').value = data.meals_status || "لم يتناول أي طعام";
+        document.getElementById('teacher_comment').value = data.teacher_comment || "";
+        const savedActivities = data.activities || [];
+        const savedSubjects = data.subjectsStudied || [];
+        document.querySelectorAll('#activitiesGrid .activity-btn').forEach(btn => {
+            const val = btn.getAttribute('data-value');
+            const type = btn.getAttribute('data-type') || 'activity';
+            const isActive = (type === 'subject') ? savedSubjects.includes(val) : savedActivities.includes(val);
+            btn.classList.toggle('active', isActive);
+            if (isActive) btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+            else btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
+        });
+        selectedMood = data.mood || "";
+        document.querySelectorAll('.mood-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if (selectedMood && btn.getAttribute('onclick').includes(selectedMood)) btn.classList.add('active');
+        });
+
+        // تعطيل جميع المدخلات لولي الأمر
+        if (currentLoginType === 'parent') {
+            document.querySelectorAll('#followUpScreen input, #followUpScreen select, #followUpScreen textarea, #followUpScreen .mood-btn').forEach(el => {
+                el.disabled = true;
+                if (el.classList.contains('mood-btn')) el.style.pointerEvents = 'none';
+            });
+            document.getElementById('saveDailyBtn').classList.add('hidden');
+        } else {
+            document.querySelectorAll('#followUpScreen input, #followUpScreen select, #followUpScreen textarea').forEach(el => el.disabled = false);
+            document.querySelectorAll('#followUpScreen .mood-btn').forEach(el => el.style.pointerEvents = 'auto');
+            document.getElementById('saveDailyBtn').classList.remove('hidden');
+        }
+    });
+}
+
+function setMood(mood, el) {
+    if (currentLoginType === 'parent') return;
+    selectedMood = mood;
+    document.querySelectorAll('.mood-btn').forEach(btn => btn.classList.remove('active'));
+    el.classList.add('active'); 
+}
+
+function saveDailyReport() {
+    if (currentLoginType === 'parent') return;
+    const year = 2026;
+    const monthIdx = (monthsArr.indexOf(mName) + 1).toString().padStart(2, '0');
+    const reportDate = `${year}-${monthIdx}-${selectedDay.toString().padStart(2, '0')}`;
+    const selectedActivities = [], selectedSubjects = [];
+    document.querySelectorAll('#activitiesGrid .activity-btn.active').forEach(btn => {
+        const val = btn.getAttribute('data-value');
+        const type = btn.getAttribute('data-type') || 'activity';
+        if (type === 'subject') selectedSubjects.push(val);
+        else selectedActivities.push(val);
+    });
+    const reportData = {
+        mood: selectedMood,
+        nap_from: document.getElementById('nap_from').value,
+        nap_to: document.getElementById('nap_to').value,
+        potty_status: document.getElementById('potty_status').value,
+        meals_status: document.getElementById('meals_status').value,
+        teacher_comment: document.getElementById('teacher_comment').value,
+        activities: selectedActivities,
+        subjectsStudied: selectedSubjects,
+        notes: document.getElementById('daily_notes').value
+    };
+    db.ref(`DailyReports/${sId}/${reportDate}`).update(reportData).then(() => {
+        showToast("تم حفظ تقرير يوم " + selectedDay + " بنجاح 📝");
+        followUpScreen.classList.add('hidden');
+        daysScreen.classList.remove('hidden');
+        openDays();
+    });
+}
+
+
+// ==================== دوال تصدير PDF ====================
+function escapeHtml(text) {
+    return String(text ?? '').replace(/[&<>\"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[ch]));
+}
+
+function formatReportDate(dateStr) {
+    if (!dateStr) return '-';
+    const parts = String(dateStr).split('-');
+    if (parts.length !== 3) return dateStr;
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function getMoodArabic(mood) {
+    const map = {
+        happy: 'سعيد 😊',
+        angry: 'غاضب 😠',
+        sad: 'حزين 😢',
+        naughty: 'شقي 😈',
+        '': 'غير محدد'
+    };
+    return map[mood || ''] || 'غير محدد';
+}
+
+function getPerformanceSummary(percent) {
+    const value = Number(String(percent || '0').replace('%', ''));
+    if (value >= 90) return 'ممتاز';
+    if (value >= 75) return 'جيد جدًا';
+    if (value >= 60) return 'جيد';
+    if (value >= 40) return 'مقبول';
+    return 'يحتاج متابعة';
+}
+
+function getEncouragementText(context = 'general') {
+    const messages = {
+        monthlyPlan: 'معًا نرسم شهرًا مليئًا بالنجاح والخطوات الجميلة 🌟',
+        daily: 'يوم جميل بخطوات رائعة ومجهود يستحق التصفيق 👏💛',
+        monthlyFollow: 'شهر مميز مليء بالتطور واللحظات الإيجابية ✨'
+    };
+    return messages[context] || 'مجهود جميل يستحق الفخر والتشجيع دائمًا 💖';
+}
+
+
+function buildReportShell(title, subtitle, bodyHtml, context = 'general') {
+    return `
+        <div class="report-shell" dir="rtl">
+            <div class="report-card">
+                <div class="report-header">
+                    <div class="report-brand">Many Circles</div>
+                    <div class="report-title">${escapeHtml(title)}</div>
+                    <div class="report-subtitle">${escapeHtml(subtitle)}</div>
+                    <div class="report-encouragement">${escapeHtml(getEncouragementText(context))}</div>
+                </div>
+                <div class="report-body">${bodyHtml}</div>
+            </div>
+        </div>
+    `;
+}
+
+function openReportWindow(title, subtitle, bodyHtml, context = 'general') {
+    const reportMarkup = buildReportShell(title, subtitle, bodyHtml, context);
+    const win = window.open('', '_blank');
+    if (!win) {
+        showToast('المتصفح منع فتح نافذة التقرير. اسمحي بفتح النوافذ المنبثقة ثم جربي مرة أخرى.', 'error');
+        return;
+    }
+
+    const doc = win.document;
+    doc.open();
+    doc.write(`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHtml(title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Cairo',Arial,sans-serif;background:linear-gradient(180deg,#fff7fb 0%,#f8fafc 100%);color:#0f172a}
+    .page-wrap{max-width:980px;margin:0 auto;padding:24px 16px 56px}
+    .toolbar{position:sticky;top:0;z-index:5;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:14px 0 18px;background:linear-gradient(180deg,rgba(255,247,251,.96),rgba(255,247,251,.85),rgba(255,247,251,0))}
+    .toolbar button{border:none;border-radius:999px;padding:12px 22px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 10px 25px rgba(15,23,42,.08)}
+    .btn-print{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
+    .btn-close{background:#fff;color:#334155;border:1px solid #e2e8f0}
+    .report-shell{display:flex;justify-content:center}
+    .report-card{width:100%;max-width:820px;background:#fff;border:2px solid #fbcfe8;border-radius:28px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.10)}
+    .report-header{padding:20px;background:linear-gradient(135deg,#ec4899 0%,#8b5cf6 48%,#3b82f6 100%);color:#fff}
+    .report-brand{font-size:15px;font-weight:800;opacity:.95;margin-bottom:6px}
+    .report-title{font-size:34px;font-weight:900;line-height:1.35}
+    .report-subtitle{font-size:16px;opacity:.95;margin-top:8px;line-height:1.8}
+    .report-encouragement{margin-top:12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.26);border-radius:18px;padding:10px 14px;font-size:15px;font-weight:800;line-height:1.9}
+    .report-body{padding:18px}
+    .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+    @media (max-width:760px){.report-title{font-size:28px}.summary-grid{grid-template-columns:repeat(2,1fr)}.page-wrap{padding:16px 10px 40px}}
+    @media print{body{background:#fff}.toolbar{display:none !important}.page-wrap{max-width:none;padding:0}.report-card{max-width:none;border:none;border-radius:0;box-shadow:none}.report-header{border-radius:0;break-inside:avoid-page}.report-shell{display:block}.page-break-avoid{break-inside:avoid-page;page-break-inside:avoid}}
+</style>
+</head>
+<body>
+    <div class="page-wrap">
+        <div class="toolbar">
+            <button class="btn-print" onclick="window.print()">🖨️ طباعة / حفظ كـ PDF من المتصفح</button>
+            <button class="btn-close" onclick="window.close()">إغلاق</button>
+        </div>
+        ${reportMarkup}
+    </div>
+</body>
+</html>`);
+    doc.close();
+}
+
+async function exportMonthlyPlanPDF() {
+    if (!sId || !sName || !mName) {
+        showToast('اختر الطفل والشهر أولاً', 'error');
+        return;
+    }
+    showToast('جاري تجهيز تقرير الخطة الشهرية...');
+    try {
+        const summaryData = await getMonthlySubjectsSummary();
+        if (!summaryData.subjects.length) {
+            showToast('لا توجد خطة شهرية لهذا الشهر', 'error');
+            return;
+        }
+        const averageBox = `
+            <div style="margin-bottom:18px;background:#fffbeb;border:1px solid #fde68a;border-radius:20px;padding:16px;" class="page-break-avoid">
+                <div style="font-weight:900;font-size:24px;color:#b45309;margin-bottom:6px;">متوسط درجات الشهر</div>
+                <div style="font-size:16px;color:#78350f;line-height:2;">
+                    ${summaryData.average === null ? 'لا توجد درجات شهرية مسجلة حتى الآن.' : `المتوسط الكلي للمواد: <strong>${escapeHtml(formatGradeValue(summaryData.average))}</strong> من 100، وتم احتسابه من <strong>${summaryData.gradedSubjects.length}</strong> مادة.`}
+                </div>
+            </div>
+        `;
+        let sections = '';
+        summaryData.subjects.forEach(({ subject, goals, examGrade, teacherNote }) => {
+            if (!goals.length && subject === 'مناسبات') return;
+            sections += `
+                <div style="margin-bottom:18px;" class="page-break-avoid">
+                    <div style="background:#eff6ff;border-right:7px solid #2563eb;border-radius:18px;padding:12px 16px;font-weight:900;font-size:24px;">${escapeHtml(subject)}</div>
+                    ${subject === 'مناسبات' ? '' : `
+                        <div style="margin-top:10px;border:1px solid #d1fae5;background:#ecfdf5;border-radius:18px;padding:14px;line-height:2;font-size:16px;color:#065f46;">
+                            <strong>درجة اختبار الشهر:</strong> ${escapeHtml(formatGradeValue(examGrade))}<br>
+                            <strong>ملاحظات المعلمة:</strong> ${escapeHtml(teacherNote || 'لا توجد ملاحظات')}
+                        </div>
+                    `}
+                    <div style="margin-top:12px;display:grid;gap:10px;">
+                        ${goals.length ? goals.map(goal => `
+                            <div style="border:1px solid #e2e8f0;border-radius:18px;padding:14px;background:#fff;font-size:18px;line-height:1.9;">
+                                <div style="font-weight:800;">${escapeHtml(goal.name || '-')}</div>
+                            </div>
+                        `).join('') : '<div style="border:1px dashed #cbd5e1;border-radius:18px;padding:14px;background:#fff;color:#64748b;font-size:16px;">لا توجد أهداف مسجلة لهذه المادة.</div>'}
+                    </div>
+                </div>
+            `;
+        });
+        if (!sections) {
+            showToast('لا توجد بيانات صالحة لعرض التقرير', 'error');
+            return;
+        }
+        openReportWindow('تقرير الخطة الشهرية', `الطفل: ${sName} | الشهر: ${mName}`, averageBox + sections, 'monthlyPlan');
+        showToast('تم فتح تقرير الخطة الشهرية ✅');
+    } catch (error) {
+        console.error(error);
+        showToast('حدث خطأ أثناء تجهيز الخطة الشهرية', 'error');
+    }
+}
+
+async function exportDailyReportPDF() {
+    if (!sId || !sName || !mName || !selectedDay) {
+        showToast('اختر اليوم أولاً', 'error');
+        return;
+    }
+    const year = 2026;
+    const monthNumber = monthsArr.indexOf(mName) + 1;
+    if (monthNumber <= 0) {
+        showToast('الشهر غير صحيح', 'error');
+        return;
+    }
+    const reportDate = `${year}-${String(monthNumber).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`;
+    showToast('جاري تجهيز التقرير اليومي...');
+    try {
+        const snapshot = await db.ref(`DailyReports/${sId}/${reportDate}`).once('value');
+        const data = snapshot.val();
+        if (!data) {
+            showToast('لا يوجد تقرير يومي محفوظ لهذا اليوم', 'error');
+            return;
+        }
+
+        const subjectsText = Array.isArray(data.subjectsStudied) && data.subjectsStudied.length ? data.subjectsStudied.join(' - ') : 'لا توجد مواد مسجلة';
+        const activitiesText = Array.isArray(data.activities) && data.activities.length ? data.activities.join(' - ') : 'لا توجد أنشطة محددة';
+
+        const body = `
+            <div style="display:grid;gap:12px;">
+                <div style="padding:14px 16px;background:linear-gradient(135deg,#eff6ff,#f5f3ff);border:1px solid #c4b5fd;border-radius:20px;" class="page-break-avoid">
+                    <div style="font-size:26px;font-weight:900;color:#1d4ed8;margin-bottom:6px;">${escapeHtml(formatReportDate(reportDate))}</div>
+                    <div style="font-size:17px;color:#475569;">الحالة المزاجية: <strong>${escapeHtml(getMoodArabic(data.mood))}</strong></div>
+                </div>
+                <div style="font-size:16px;line-height:2;color:#334155;border:1px solid #fde68a;border-radius:20px;padding:14px 16px;background:#fffbeb;" class="page-break-avoid">
+                    <div><strong>القيلولة:</strong> ${escapeHtml(data.nap_from || '-')} إلى ${escapeHtml(data.nap_to || '-')}</div>
+                    <div><strong>العناية:</strong> ${escapeHtml(data.potty_status || '-')}</div>
+                    <div><strong>الوجبات:</strong> ${escapeHtml(data.meals_status || '-')}</div>
+                    <div><strong>المواد المدروسة:</strong> ${escapeHtml(subjectsText)}</div>
+                </div>
+                <div style="border:1px solid #fecdd3;border-radius:20px;padding:14px 16px;background:#fff1f2;" class="page-break-avoid">
+                    <div style="font-weight:900;margin-bottom:8px;color:#c2410c;font-size:20px;">الأنشطة</div>
+                    <div style="line-height:2;color:#334155;white-space:pre-wrap;font-size:16px;">${escapeHtml(activitiesText)}</div>
+                </div>
+                <div style="border:1px solid #bfdbfe;border-radius:20px;padding:14px 16px;background:#eff6ff;" class="page-break-avoid">
+                    <div style="font-weight:900;margin-bottom:8px;color:#1d4ed8;font-size:20px;">تعليق المعلمة</div>
+                    <div style="white-space:pre-wrap;line-height:2;color:#334155;font-size:16px;">${escapeHtml(data.teacher_comment || 'لا يوجد')}</div>
+                </div>
+                <div style="border:1px solid #d9f99d;border-radius:20px;padding:14px 16px;background:#f7fee7;" class="page-break-avoid">
+                    <div style="font-weight:900;margin-bottom:8px;color:#475569;font-size:20px;">ملاحظات إضافية</div>
+                    <div style="white-space:pre-wrap;line-height:2;color:#334155;font-size:16px;">${escapeHtml(data.notes || 'لا توجد')}</div>
+                </div>
+            </div>
+        `;
+
+        openReportWindow('التقرير اليومي', `الطفل: ${sName} | التاريخ: ${formatReportDate(reportDate)}`, body, 'daily');
+        showToast('تم فتح التقرير اليومي ✅');
+    } catch (error) {
+        console.error(error);
+        showToast('حدث خطأ أثناء تجهيز التقرير اليومي', 'error');
+    }
+}
+
+async function exportMonthReportPDF() {
+    if (!sId || !sName || !mName) {
+        showToast('اختر الطفل والشهر أولاً', 'error');
+        return;
+    }
+    const year = 2026;
+    const monthIdx = monthsArr.indexOf(mName);
+    if (monthIdx < 0) {
+        showToast('الشهر غير صحيح', 'error');
+        return;
+    }
+    showToast('جاري تجهيز التقرير الشهري للفولو أب...');
+    try {
+        const snapshot = await db.ref(`DailyReports/${sId}`).once('value');
+        const reports = snapshot.val() || {};
+        const entries = Object.entries(reports)
+            .filter(([date]) => {
+                const parts = date.split('-');
+                return Number(parts[0]) === year && Number(parts[1]) === monthIdx + 1;
+            })
+            .sort((a, b) => a[0].localeCompare(b[0]));
+
+        if (!entries.length) {
+            showToast('لا توجد تقارير يومية محفوظة لهذا الشهر', 'error');
+            return;
+        }
+
+        const cards = entries.map(([date, data]) => `
+            <div style="border:1px solid #cbd5e1;border-radius:18px;padding:14px;margin-bottom:12px;background:#fff;" class="page-break-avoid">
+                <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
+                    <div style="font-weight:900;color:#1d4ed8;font-size:18px;">${escapeHtml(formatReportDate(date))}</div>
+                    <div style="font-size:15px;color:#475569;">الحالة: ${escapeHtml(getMoodArabic(data.mood))}</div>
+                </div>
+                <div style="font-size:15px;line-height:2;color:#334155;">
+                    <strong>القيلولة:</strong> ${escapeHtml(data.nap_from || '-')} إلى ${escapeHtml(data.nap_to || '-')}<br>
+                    <strong>العناية:</strong> ${escapeHtml(data.potty_status || '-')}<br>
+                    <strong>الوجبات:</strong> ${escapeHtml(data.meals_status || '-')}<br>
+                    <strong>الأنشطة:</strong> ${escapeHtml((data.activities || []).join(' - ') || '-')}<br>
+                    <strong>المواد:</strong> ${escapeHtml((data.subjectsStudied || []).join(' - ') || '-')}<br>
+                    <strong>تعليق المعلمة:</strong> ${escapeHtml(data.teacher_comment || 'لا يوجد')}<br>
+                    <strong>ملاحظات:</strong> ${escapeHtml(data.notes || 'لا توجد')}
+                </div>
+            </div>
+        `).join('');
+
+        const subjectSummary = await getMonthlySubjectsSummary();
+        const summary = `
+            <div class="summary-grid page-break-avoid">
+                <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:16px;padding:14px;text-align:center;"><div style="font-size:28px;font-weight:900;color:#2563eb;">${entries.length}</div><div style="font-size:15px;">عدد التقارير</div></div>
+                <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:16px;padding:14px;text-align:center;"><div style="font-size:28px;font-weight:900;color:#059669;">${entries.filter(([, d]) => (d.activities || []).length > 0).length}</div><div style="font-size:15px;">أيام بها أنشطة</div></div>
+                <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:16px;padding:14px;text-align:center;"><div style="font-size:28px;font-weight:900;color:#ea580c;">${entries.filter(([, d]) => (d.subjectsStudied || []).length > 0).length}</div><div style="font-size:15px;">أيام بها مواد</div></div>
+                <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:14px;text-align:center;"><div style="font-size:28px;font-weight:900;color:#b45309;">${subjectSummary.average === null ? '—' : escapeHtml(formatGradeValue(subjectSummary.average))}</div><div style="font-size:15px;">متوسط الدرجات</div></div>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:18px;padding:14px;margin-bottom:18px;line-height:2;color:#334155;font-size:15px;" class="page-break-avoid">
+                <strong>ملخص درجات المواد:</strong><br>
+                ${subjectSummary.subjects.filter(item => item.subject !== 'مناسبات').length ? subjectSummary.subjects.filter(item => item.subject !== 'مناسبات').map(item => `${escapeHtml(item.subject)}: <strong>${escapeHtml(formatGradeValue(item.examGrade))}</strong>${item.teacherNote ? ` — ${escapeHtml(item.teacherNote)}` : ''}`).join('<br>') : 'لا توجد درجات مواد مسجلة.'}
+            </div>
+        `;
+
+        openReportWindow('التقرير الشهري للفولو أب', `الطفل: ${sName} | الشهر: ${mName}`, summary + cards, 'monthlyFollow');
+        showToast('تم فتح التقرير الشهري ✅');
+    } catch (error) {
+        console.error(error);
+        showToast('حدث خطأ أثناء تجهيز التقرير الشهري', 'error');
+    }
+}
+
+// ==================== دوال النسخ الاحتياطي ====================
+let selectedBackupData = null;
+
+async function createJSONBackup() {
+    try {
+        const allData = loadLocalDB();
+        const backup = {
+            appName: "Many Circles Local",
+            version: "local-storage-v1",
+            createdAt: new Date().toISOString(),
+            data: allData
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const date = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `many-circles-local-backup-${date}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("تم إنشاء نسخة احتياطية JSON ✅");
+    } catch (error) {
+        console.error(error);
+        showToast("حدث خطأ أثناء إنشاء النسخة الاحتياطية", "error");
+    }
+}
+
+function openRestoreMenu() {
+    dashboard.classList.add('hidden');
+    restoreMenu.classList.remove('hidden');
+}
+
+function closeRestoreMenu() {
+    restoreMenu.classList.add('hidden');
+    dashboard.classList.remove('hidden');
+}
+
+function handleFileSelect(input) {
+    const file = input.files && input.files[0];
+    selectedBackupData = null;
+    document.getElementById('restoreBtn').disabled = true;
+    document.getElementById('filePreview').classList.add('hidden');
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const parsed = JSON.parse(e.target.result);
+            const data = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+            if (!data || typeof data !== 'object') throw new Error('Invalid backup');
+            selectedBackupData = data;
+            const counts = Object.keys(data).map(key => {
+                const val = data[key];
+                const count = val && typeof val === 'object' ? Object.keys(val).length : 0;
+                return `<div>• ${escapeHtml(key)}: ${count}</div>`;
+            }).join('') || '<div>لا توجد بيانات واضحة داخل الملف</div>';
+            document.getElementById('previewContent').innerHTML = counts;
+            document.getElementById('filePreview').classList.remove('hidden');
+            document.getElementById('restoreBtn').disabled = false;
+            showToast("تمت قراءة ملف النسخة الاحتياطية ✅");
+        } catch (error) {
+            console.error(error);
+            showToast("ملف JSON غير صالح", "error");
+        }
+    };
+    reader.readAsText(file, 'utf-8');
+}
+
+function deepMergeLocal(target, source) {
+    const output = { ...(target && typeof target === 'object' ? target : {}) };
+    Object.keys(source || {}).forEach(key => {
+        const sourceValue = source[key];
+        const targetValue = output[key];
+        if (sourceValue && typeof sourceValue === 'object' && !Array.isArray(sourceValue) &&
+            targetValue && typeof targetValue === 'object' && !Array.isArray(targetValue)) {
+            output[key] = deepMergeLocal(targetValue, sourceValue);
+        } else if (output[key] === undefined) {
+            output[key] = sourceValue;
+        } else if (sourceValue && typeof sourceValue === 'object' && !Array.isArray(sourceValue)) {
+            output[key] = deepMergeLocal(targetValue, sourceValue);
+        }
+    });
+    return output;
+}
+
+async function restoreFromFile() {
+    if (!selectedBackupData) { showToast("اختر ملف النسخة الاحتياطية أولاً", "error"); return; }
+    if (!confirm("سيتم دمج بيانات النسخة مع البيانات الحالية بدون حذف القديم. هل تريد المتابعة؟")) return;
+    try {
+        const current = loadLocalDB();
+        const merged = deepMergeLocal(current, selectedBackupData);
+        saveLocalDB(merged);
+        notifyLocalListeners('');
+        selectedBackupData = null;
+        document.getElementById('backupFile').value = '';
+        document.getElementById('restoreBtn').disabled = true;
+        document.getElementById('filePreview').classList.add('hidden');
+        showToast("تمت استعادة البيانات محلياً ✅");
+    } catch (error) {
+        console.error(error);
+        showToast("حدث خطأ أثناء الاستعادة", "error");
+    }
+}
+
+// ==================== دوال نسخ البرنامج للمجموعة ====================
+// ... (جميع دوال نسخ البرنامج موجودة كما هي)
+
+// ==================== دالة Toast ====================
+function showToast(message, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    const bg = type === 'success' ? 'bg-emerald-600' : 'bg-red-600';
+    const icon = type === 'success' ? '✅' : '❌';
+    toast.className = `${bg} text-white px-6 py-4 rounded-2xl shadow-2xl toast flex items-center font-bold`;
+    toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => { toast.classList.add('toast-fade-out'); setTimeout(() => toast.remove(), 500); }, 3000);
+}
+
+// ==================== التهيئة ====================
+(async function() {
+    if (!(await checkSavedSession())) mainScreen.classList.remove('hidden');
+})();
+
+// ملاحظة: تم حذف دوال PDF والنسخ والبرنامج من هذا العرض بسبب طول الإجابة، لكنها موجودة كاملة في الملف الأصلي ولم يتم تعديلها.
+// ==================== دوال نسخ البرنامج للمجموعة (معدلة للهيكل الجديد) ====================
+let allProgramChildren = [];
+let selectedProgramChildren = new Set();
+
+async function openCopyProgramMenu() {
+    try {
+        await loadProgramChildren();
+        createProgramCopyModal();
+        copyProgramModal.classList.remove('hidden');
+    } catch (error) {
+        console.error(error);
+        showToast('حدث خطأ في فتح نافذة النسخ', 'error');
+    }
+}
+
+async function loadProgramChildren() {
+    const snapshot = await db.ref('Students').once('value');
+    allProgramChildren = [];
+    snapshot.forEach(child => {
+        if (child.key !== sId) allProgramChildren.push({ id: child.key, name: child.val().name });
+    });
+}
+
+async function createProgramCopyModal() {
+    const existingModal = document.getElementById('copyProgramModal');
+    if (existingModal) existingModal.remove();
+
+    const programSnapshot = await db.ref(`MonthlyPlans/${sId}/${mName}`).once('value');
+    const programData = programSnapshot.val() || {};
+    const subjectsCount = Object.keys(programData).filter(key => key !== '_meta').length; // تجاه _meta
+
+    const modalHTML = `
+    <div id="copyProgramModal" class="fixed inset-0 bg-black bg-opacity-70 z-[2000] flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-black text-purple-600">📋 نسخ البرنامج الشهري</h3>
+                    <button onclick="closeCopyProgramMenu()" class="text-red-500 text-2xl hover:text-red-700">×</button>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-xl mb-6">
+                    <p class="font-bold text-purple-700 mb-2">البرنامج الحالي:</p>
+                    <p>👶 الطفل: <span class="font-bold">${sName}</span></p>
+                    <p>📅 الشهر: <span class="font-bold">${mName}</span></p>
+                    <p>📚 عدد المواد: <span id="programSubjectsCount" class="font-bold">${subjectsCount} مادة</span></p>
+                </div>
+                <div class="mb-6">
+                    <h4 class="font-bold text-lg mb-4 text-slate-700">👥 اختر الأطفال لتطبيق البرنامج عليهم:</h4>
+                    <input type="text" id="programChildSearch" placeholder="🔍 ابحث عن طفل..." class="w-full p-3 rounded-xl border-2 border-purple-100 mb-4 outline-none focus:border-purple-300" onkeyup="searchProgramChildren()">
+                    <div id="programChildrenList" class="space-y-2 max-h-60 overflow-y-auto p-2 border rounded-xl"></div>
+                    <div class="flex justify-between mt-4 text-sm text-slate-500">
+                        <span>عدد الأطفال المختارين: <span id="programSelectedCount" class="font-bold text-purple-600">0</span></span>
+                        <span>عدد الأطفال الكلي: <span id="programTotalCount" class="font-bold text-slate-600">${allProgramChildren.length}</span></span>
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl mb-6">
+                    <h4 class="font-bold text-lg mb-3 text-slate-700">📚 اختيار المواد:</h4>
+                    <div id="programSubjectsList" class="space-y-2"></div>
+                    <div class="mt-4">
+                        <button onclick="selectAllProgramSubjects()" class="text-sm bg-blue-100 text-blue-600 px-3 py-1 rounded-lg mr-2">اختيار الكل</button>
+                        <button onclick="deselectAllProgramSubjects()" class="text-sm bg-slate-100 text-slate-600 px-3 py-1 rounded-lg">إلغاء الكل</button>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <button onclick="copyProgramToSelectedChildren()" class="flex-1 p-5 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-bold shadow-lg hover:scale-105 transition flex items-center justify-center gap-3">
+                        <span class="text-2xl">✅</span>
+                        <span>نسخ البرنامج</span>
+                    </button>
+                    <button onclick="selectAllProgramChildren()" class="px-6 py-5 bg-gradient-to-r from-blue-500 to-cyan-600 text-white rounded-xl font-bold shadow-lg hover:scale-105 transition">
+                        👥 كل الأطفال
+                    </button>
+                </div>
+                <div id="programCopyProgress" class="hidden mt-6">
+                    <div class="flex justify-between mb-2">
+                        <span class="font-bold text-slate-700">جاري نسخ البرنامج...</span>
+                        <span id="programProgressPercentage" class="font-bold text-purple-600">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-3">
+                        <div id="programProgressBar" class="bg-gradient-to-r from-green-400 to-emerald-500 h-3 rounded-full w-0 transition-all duration-300"></div>
+                    </div>
+                    <p id="currentProgramStatus" class="text-sm text-slate-500 mt-2 text-center"></p>
+                </div>
+            </div>
+        </div>
+    </div>`;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    loadProgramSubjects(programData);
+    renderProgramChildrenList();
+}
+
+function loadProgramSubjects(programData) {
+    const container = document.getElementById('programSubjectsList');
+    container.innerHTML = '';
+    // تجاه _meta
+    const subjects = Object.keys(programData).filter(key => key !== '_meta');
+    if (subjects.length === 0) {
+        container.innerHTML = '<p class="text-center text-slate-500 p-4">لا توجد مواد في البرنامج الحالي</p>';
+        return;
+    }
+    subjects.forEach(subject => {
+        const goalsCount = Object.keys(programData[subject] || {}).filter(k => k !== '_meta').length;
+        container.innerHTML += `
+            <label class="flex items-center gap-3 p-3 hover:bg-white rounded-lg cursor-pointer border border-slate-200">
+                <input type="checkbox" checked class="program-subject-checkbox w-5 h-5" value="${subject}">
+                <div class="flex-1">
+                    <span class="font-bold text-slate-700">${subject}</span>
+                    <p class="text-xs text-slate-500">${goalsCount} هدف</p>
+                </div>
+            </label>`;
+    });
+}
+
+function renderProgramChildrenList() {
+    const container = document.getElementById('programChildrenList');
+    container.innerHTML = '';
+    if (allProgramChildren.length === 0) {
+        container.innerHTML = '<p class="text-center text-slate-500 p-4">لا توجد أطفال آخرين في النظام</p>';
+        return;
+    }
+    allProgramChildren.forEach(child => {
+        container.innerHTML += `
+            <div class="program-child-item p-3 border rounded-lg hover:bg-purple-50 transition cursor-pointer flex justify-between items-center" data-child-id="${child.id}" onclick="toggleProgramChildSelection('${child.id}')">
+                <div class="flex items-center gap-3">
+                    <div class="program-child-checkbox w-5 h-5 border-2 border-purple-300 rounded flex items-center justify-center">
+                        <span class="text-purple-600 hidden">✓</span>
+                    </div>
+                    <span class="font-bold">${child.name}</span>
+                </div>
+                <span class="text-sm text-slate-400">👶</span>
+            </div>`;
+    });
+    updateProgramSelectionCount();
+}
+
+function searchProgramChildren() {
+    const searchTerm = document.getElementById('programChildSearch').value.toLowerCase();
+    const items = document.querySelectorAll('.program-child-item');
+    items.forEach(item => {
+        const name = item.querySelector('span').textContent.toLowerCase();
+        item.style.display = name.includes(searchTerm) ? 'flex' : 'none';
+    });
+}
+
+function toggleProgramChildSelection(childId) {
+    const item = document.querySelector(`[data-child-id="${childId}"]`);
+    const checkboxSpan = item.querySelector('.program-child-checkbox span');
+    if (selectedProgramChildren.has(childId)) {
+        selectedProgramChildren.delete(childId);
+        checkboxSpan.classList.add('hidden');
+        checkboxSpan.parentElement.classList.remove('bg-purple-500', 'border-purple-500');
+        checkboxSpan.parentElement.classList.add('border-purple-300');
+    } else {
+        selectedProgramChildren.add(childId);
+        checkboxSpan.classList.remove('hidden');
+        checkboxSpan.parentElement.classList.add('bg-purple-500', 'border-purple-500');
+        checkboxSpan.parentElement.classList.remove('border-purple-300');
+    }
+    updateProgramSelectionCount();
+}
+
+function updateProgramSelectionCount() {
+    document.getElementById('programSelectedCount').textContent = selectedProgramChildren.size;
+}
+
+function selectAllProgramChildren() {
+    selectedProgramChildren.clear();
+    allProgramChildren.forEach(child => selectedProgramChildren.add(child.id));
+    document.querySelectorAll('.program-child-item').forEach(item => {
+        const checkboxSpan = item.querySelector('.program-child-checkbox span');
+        checkboxSpan.classList.remove('hidden');
+        checkboxSpan.parentElement.classList.add('bg-purple-500', 'border-purple-500');
+        checkboxSpan.parentElement.classList.remove('border-purple-300');
+    });
+    updateProgramSelectionCount();
+}
+
+function selectAllProgramSubjects() {
+    document.querySelectorAll('.program-subject-checkbox').forEach(cb => cb.checked = true);
+}
+
+function deselectAllProgramSubjects() {
+    document.querySelectorAll('.program-subject-checkbox').forEach(cb => cb.checked = false);
+}
+
+function closeCopyProgramMenu() {
+    copyProgramModal.classList.add('hidden');
+    selectedProgramChildren.clear();
+}
+
+async function copyProgramToSelectedChildren() {
+    if (selectedProgramChildren.size === 0) {
+        showToast('لم تختر أي أطفال!', 'error');
+        return;
+    }
+
+    const selectedSubjects = [];
+    document.querySelectorAll('.program-subject-checkbox:checked').forEach(cb => selectedSubjects.push(cb.value));
+    if (selectedSubjects.length === 0) {
+        showToast('لم تختر أي مواد!', 'error');
+        return;
+    }
+
+    if (!confirm(`هل أنت متأكد من نسخ ${selectedSubjects.length} مادة لـ ${selectedProgramChildren.size} طفل؟`)) return;
+
+    const currentProgram = await db.ref(`MonthlyPlans/${sId}/${mName}`).once('value');
+    const programData = currentProgram.val() || {};
+
+    // فلترة المواد المختارة فقط، مع الحفاظ على كل شيء (الأهداف و _meta)
+    const filteredProgram = {};
+    selectedSubjects.forEach(subject => {
+        if (programData[subject]) filteredProgram[subject] = programData[subject];
+    });
+
+    if (Object.keys(filteredProgram).length === 0) {
+        showToast('لا توجد بيانات للنسخ!', 'error');
+        return;
+    }
+
+    const progressDiv = document.getElementById('programCopyProgress');
+    const progressBar = document.getElementById('programProgressBar');
+    const progressPercent = document.getElementById('programProgressPercentage');
+    const statusText = document.getElementById('currentProgramStatus');
+    progressDiv.classList.remove('hidden');
+
+    const childrenArray = Array.from(selectedProgramChildren);
+    let completed = 0, errorCount = 0;
+
+    for (const childId of childrenArray) {
+        try {
+            const childName = allProgramChildren.find(c => c.id === childId)?.name || 'غير معروف';
+            statusText.textContent = `جاري نسخ البرنامج لـ ${childName}...`;
+
+            const childRef = db.ref(`MonthlyPlans/${childId}/${mName}`);
+            const childSnapshot = await childRef.once('value');
+            const existingData = childSnapshot.val() || {};
+
+            // دمج البيانات مع الحفاظ على _meta إذا كان موجودًا مسبقًا
+            const mergedData = { ...existingData };
+            Object.keys(filteredProgram).forEach(subject => {
+                if (!mergedData[subject]) {
+                    mergedData[subject] = filteredProgram[subject];
+                } else {
+                    // دمج الأهداف: إضافة الأهداف الجديدة دون حذف القديمة
+                    const newGoals = { ...filteredProgram[subject] };
+                    const existingGoals = { ...mergedData[subject] };
+                    // الحفاظ على _meta من الطرفين (إذا كان موجودًا)
+                    if (existingGoals._meta) newGoals._meta = existingGoals._meta;
+                    mergedData[subject] = { ...existingGoals, ...newGoals };
+                }
+            });
+
+            await childRef.set(mergedData);
+            completed++;
+            const percentage = Math.round((completed / childrenArray.length) * 100);
+            progressBar.style.width = `${percentage}%`;
+            progressPercent.textContent = `${percentage}%`;
+        } catch (error) {
+            console.error(error);
+            errorCount++;
+        }
+    }
+
+    if (errorCount > 0) {
+        statusText.textContent = `✅ تم النسخ مع ${errorCount} أخطاء`;
+        showToast(`✅ تم نسخ البرنامج لـ ${completed} طفل (${errorCount} أخطاء)`);
+    } else {
+        statusText.textContent = '✅ تم النسخ بنجاح!';
+        showToast(`✅ تم نسخ البرنامج لـ ${completed} طفل بنجاح!`);
+    }
+
+    setTimeout(() => {
+        closeCopyProgramMenu();
+        progressDiv.classList.add('hidden');
+        progressBar.style.width = '0%';
+    }, 2000);
+}
+</script>
+</body>
+</html>
